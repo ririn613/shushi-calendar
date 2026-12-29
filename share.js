@@ -95,5 +95,9 @@ $('svP').onchange=$('svM').onchange=make;
 $('svS').onclick=async()=>{try{await navigator.share({files:[file()]})}catch(e){if(e?.name!=='AbortError')$('svE').textContent='送れませんでした。「LINEに文字で送る」をお使いください。'}};
 $('svC').onclick=async()=>{try{await navigator.clipboard.writeText(words(rec));$('svE').textContent='コピーしました。送りたいアプリに貼り付けてください。'}catch{$('svE').textContent='コピーできませんでした。'}};
 $('svX').onclick=()=>$('sv').close();$('sv').onclick=e=>{if(e.target===$('sv'))$('sv').close()};
+// アプリそのものを人に教える。送るのは公開ページのリンクだけで、記録は含まない
+const APP=SEND.split('#')[0],say='収支カレンダー\n競馬やパチンコなどの収支をつけられる無料のカレンダーです。\n'+APP;
+$('apL').href='https://line.me/R/share?text='+encodeURIComponent(say);$('apT').href='sms:?&body='+encodeURIComponent(say);
+$('apB').onclick=()=>$('ap').showModal();$('apX').onclick=()=>$('ap').close();$('ap').onclick=e=>{if(e.target===$('ap'))$('ap').close()};
 A.draw();receive();
 }

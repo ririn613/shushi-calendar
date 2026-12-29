@@ -23,15 +23,18 @@ const P=window.photo={
  album(base){
   if(!S)return;const l=base.filter(r=>r.pics?.length).sort((a,b)=>(b.back-b.buy)-(a.back-a.buy));
   $('alb').hidden=false;
-  $('albL').innerHTML=l.map(r=>`<div>${pic(r,r.pics[0])}<b class="${A.cls(r.back-r.buy)}">${A.sg(r.back-r.buy)}円</b><small>${esc(r.date.replaceAll('-','/'))}<br>${esc(r.place||r.kind)}${r.pics.length>1?`（${r.pics.length}枚）`:''}</small></div>`).join('')||'<p>まだありません。大勝ちしたときのスクショを残すと、勝った額の大きい順に並びます。</p>';
+  $('albL').innerHTML=l.map(r=>`<div>${pic(r,r.pics[0])}<b class="${A.cls(r.back-r.buy)}">${A.sg(r.back-r.buy)}円</b><small>${esc(r.date.replaceAll('-','/'))}<br>${esc(r.place||r.kind)}${r.pics.length>1?`（${r.pics.length}枚）`:''}</small><button type="button" class="jp" data-jump="${esc(r.id)}">カレンダーへ</button></div>`).join('')||'<p>まだありません。大勝ちしたときのスクショを残すと、勝った額の大きい順に並びます。</p>';
  },
  hydrate(){if(S)for(const i of document.querySelectorAll('img[data-src]:not([src])'))url(i.dataset.src).then(u=>{if(u)i.src=u})},
 };
 const shut=()=>$('pv').close();
+// スクショ一覧から、その記録の日へ移る
+const jump=id=>{const r=A.find(id);if(!r)return;if($('pv').open)shut();const s=()=>$('dayT').scrollIntoView({block:'start'});A.go(r.date);addEventListener('hashchange',s,{once:true});location.hash='calendar'};
 document.addEventListener('click',async e=>{
  const v=e.target.closest('[data-view]'),b=e.target.closest('[data-pic]');
+ const j=e.target.closest('[data-jump]');if(j)jump(j.dataset.jump);
  if(b){target=b.dataset.pic;$('picF').click()}
- if(v){const r=A.find(v.dataset.view);if(!r)return;open={id:r.id,p:v.dataset.p};$('pvD').textContent='この画像を消す';
+ if(v){const r=A.find(v.dataset.view);if(!r)return;open={id:r.id,p:v.dataset.p};$('pvJ').hidden=!$('vCal').hidden;$('pvD').textContent='この画像を消す';
   $('pvT').textContent=`${r.date.replaceAll('-','/')}　${[r.kind,r.place,r.machine].filter(Boolean).join(' ')}　${A.sg(r.back-r.buy)}円`;
   $('pvI').removeAttribute('src');$('pvI').style.width='';$('pv').showModal();const u=await url(open.p);if(u)$('pvI').src=u;else $('pvT').textContent+='（画像が見つかりません）'}
 });
@@ -41,7 +44,7 @@ $('picF').onchange=async e=>{
  catch{say('画像を保存できませんでした。もう一度お試しください。')}
 };
 $('pvI').onclick=()=>{$('pvI').style.width=$('pvI').style.width?'':'250%'};
-$('pvX').onclick=shut;$('pv').onclick=e=>{if(e.target===$('pv'))shut()};
+$('pvJ').onclick=()=>jump(open.id);$('pvX').onclick=shut;$('pv').onclick=e=>{if(e.target===$('pv'))shut()};
 $('pvD').onclick=async()=>{
  if($('pvD').textContent!=='本当に消す'){$('pvD').textContent='本当に消す';return}
  const r=A.find(open.id);try{if(r&&await A.savePics(r.id,r.pics.filter(p=>p!==open.p)))P.drop([open.p]);shut()}catch{$('pvT').textContent='消せませんでした。もう一度お試しください。'}

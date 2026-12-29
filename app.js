@@ -93,9 +93,14 @@ $('year').onclick=e=>{const b=e.target.closest('[data-m]');if(b){per='m';move(+b
 $('kinds').onclick=e=>{const b=e.target.closest('[data-k]');if(b){kind=b.dataset.k;kinds();$('kinds').querySelector('[aria-pressed=true]').focus()}};
 $('quick').innerHTML=[100,500,1000,5000].map(v=>`<button type="button" data-q="${v}">+${v.toLocaleString()}</button>`).join('');
 $('quick').onclick=e=>{const q=e.target.dataset.q;if(q)$('buy').value=(num($('buy').value)||0)+ +q};
+// 入力のしかた。選んだほうは次に開いた時も同じにする
+const mode=(m,keep)=>{$('ent').dataset.m=m;for(const b of $('md').children)b.setAttribute('aria-pressed',b.dataset.m===m);if(keep)try{localStorage.setItem('shushi-mode',m)}catch{}};
+const lastMode=()=>{try{return localStorage.getItem('shushi-mode')==='shot'?'shot':'hand'}catch{return'hand'}};
+$('md').onclick=e=>{const b=e.target.closest('[data-m]');if(b)mode(b.dataset.m,true)};
+mode(lastMode());
 $('cancel').onclick=()=>{clear();draw()};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=all.find(r=>r.id===(b.dataset.e||b.dataset.x));if(!r)return;
- if(b.dataset.e){edit=r.id;kind=r.kind;kinds();places(r.place,r.machine);$('buy').value=r.buy;$('back').value=r.back;$('memo').value=r.memo;draw();$('buy').focus();return}
+ if(b.dataset.e){mode('hand');edit=r.id;kind=r.kind;kinds();places(r.place,r.machine);$('buy').value=r.buy;$('back').value=r.back;$('memo').value=r.memo;draw();$('buy').focus();return}
  if(change(a=>a.filter(x=>x.id!==r.id))){if(edit===r.id)clear();draw();if(gone)window.photo?.drop(gone.pics);gone=r;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true;if(gone===r){gone=null;window.photo?.drop(r.pics)}},8000)}};
 $('undo').onclick=()=>{if(gone&&put(gone)){clearTimeout(tt);gone=null;$('toast').hidden=true;draw()}};
 $('f').onsubmit=e=>{e.preventDefault();const buy=num($('buy').value),back=num($('back').value),x=check(buy,back);if(x)return fail(x);
@@ -117,9 +122,9 @@ async function next(){
  $('pDate').value=r.date||day;$('pKind').value=r.kind||kind;$('pBuy').value=r.buy||'';$('pBack').value=r.back||'';$('pMemo').value='';fill('pPlace',$('pKind').value,r.place);
  $('pMsg').textContent=(bad?'文字を読み取れませんでした。通信の状態をご確認いただくか、画像を見ながら入れてください。':r.buy||r.back?'読み間違いがあるので、画像と見比べてください。':'金額をうまく読み取れませんでした。画像を見ながら入れてください。')+(r.date?'':'日付は読み取れなかったので、選んでいる日にしています。');
  $('pNums').innerHTML=r.found.map(v=>`<button type="button" data-v="${v}">${v.toLocaleString()}</button>`).join('');$('pN').hidden=!r.found.length;
- $('keep').checked=r.back>r.buy;into='pBuy';fail('','pErr');$('pend').hidden=false;warn();$('pend').scrollIntoView({block:'start'});
+ $('keep').checked=r.back>r.buy;into='pBuy';fail('','pErr');mode('shot');$('pend').hidden=false;warn();$('pend').scrollIntoView({block:'start'});
 }
-const add=fs=>{const a=[...fs].filter(f=>f.type.startsWith('image/'));if(!a.length)return;if($('vCal').hidden)location.hash='calendar';setTimeout(()=>{if($('pend').hidden)$('sm').scrollIntoView({block:'center'})},300);queue.push(...a);next()};
+const add=fs=>{const a=[...fs].filter(f=>f.type.startsWith('image/'));if(!a.length)return;if($('vCal').hidden)location.hash='calendar';setTimeout(()=>{if($('pend').hidden)$('sm').scrollIntoView({block:'center'})},300);mode('shot');queue.push(...a);next()};
 const shut=()=>{$('pend').hidden=true;$('pImg').removeAttribute('src');URL.revokeObjectURL(shot);next()};
 $('shot').onclick=()=>$('file').click();
 $('file').onchange=e=>{const a=[...e.target.files];e.target.value='';add(a)};
@@ -150,7 +155,7 @@ window.photoStore=new Promise((ok,ng)=>{const q=indexedDB.open('shushi-photos',1
   async dump(id){const b=await get(id);return b&&new Promise(ok=>{const f=new FileReader;f.onload=()=>ok(f.result);f.readAsDataURL(b)})}};
 });
 window.photoStore.catch(()=>{});
-window.app={KINDS,prefill(d,k,p,m){go(d);kind=k;kinds();places(p);const o=$('memo'),t=o.value.trim();if(!t||t===o.dataset.auto)o.value=m;else if(!t.includes(m))o.value=(t+' '+m).slice(0,200);o.dataset.auto=o.value===m?m:''},c,go,today,esc,cls,sg,draw,find:id=>all.find(r=>r.id===id),savePics(id,pics){const r=all.find(r=>r.id===id),ok=r&&put({...r,pics});draw();return ok}};
+window.app={KINDS,prefill(d,k,p,m){mode('hand');go(d);kind=k;kinds();places(p);const o=$('memo'),t=o.value.trim();if(!t||t===o.dataset.auto)o.value=m;else if(!t.includes(m))o.value=(t+' '+m).slice(0,200);o.dataset.auto=o.value===m?m:''},c,go,today,esc,cls,sg,draw,find:id=>all.find(r=>r.id===id),savePics(id,pics){const r=all.find(r=>r.id===id),ok=r&&put({...r,pics});draw();return ok}};
 const view=()=>{const h=location.hash,s=h==='#stats',p=h==='#shots',q=h==='#races';document.body.classList.toggle('st',s);document.body.classList.toggle('sh',p);document.body.classList.toggle('rc1',q);
  $('vCal').hidden=s||p||q;$('vRc').hidden=!q;$('vSt').hidden=!s;$('vSh').hidden=!p;
  for(const[i,on]of[['tc',!s&&!p&&!q],['tr',q],['tp',p],['ts',s]])on?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');draw();scrollTo(0,0);if(q)window.race?.enter()};
