@@ -1,0 +1,113 @@
+{
+const $=i=>document.getElementById(i),KINDS=['JRA（中央）','NAR（地方）','競艇','競輪','宝くじ','パチンコ','パチスロ','その他'],KEY='shushi-calendar-v1';
+const COL=['#2563c9','#a86400','#0e8599','#7c4ddb','#c93683','#d4570a','#8c5a6e','#6b7670'],c=k=>`style="--c:${COL[KINDS.indexOf(k)]||COL.at(-1)}"`;
+const esc=s=>String(s).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';');
+const yen=v=>v.toLocaleString('ja-JP')+'円',sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('ja-JP');
+const short=v=>Math.abs(v)<10000?sg(v):(v>0?'+':'−')+(Math.floor(Math.abs(v)/1000)/10).toLocaleString('ja-JP')+'万';
+const cls=v=>v>0?'p':v<0?'m':'',pad=n=>String(n).padStart(2,'0'),key=(y,m,d)=>y+'-'+pad(m)+'-'+pad(d);
+const today=()=>{const d=new Date;return key(d.getFullYear(),d.getMonth()+1,d.getDate())};
+const num=s=>{const t=String(s).normalize('NFKC').replace(/[,\s円¥]/g,'');return t===''?0:/^\d{1,9}$/.test(t)?+t:NaN};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const isDate=s=>{if(!/^\d{4}-\d\d-\d\d$/.test(s))return false;const[y,m,d]=s.split('-').map(Number),t=new Date(y,m-1,d);return t.getMonth()===m-1&&t.getDate()===d};
+// 読み込みや取り込みのときに、壊れた記録を除く
+const valid=r=>r&&isDate(String(r.date))&&Number.isInteger(r.buy)&&Number.isInteger(r.back)&&r.buy>=0&&r.back>=0;
+const tidy=r=>({id:String(r.id||uid()),date:r.date,kind:KINDS.includes(r.kind)?r.kind:'その他',memo:String(r.memo||'').slice(0,200),buy:r.buy,back:r.back,at:+r.at||0});
+const parse=t=>{const d=JSON.parse(t);return(Array.isArray(d)?d:d.entries).filter(valid).map(tidy)};
+const note=t=>{$('note').hidden=!t;$('noteT').textContent=t||''};
+let all=[],broken=false;
+function load(){try{const t=localStorage.getItem(KEY);all=t?parse(t):[];broken=false}catch{broken=true;note('この端末に保存した記録を読み込めませんでした。上書きを防ぐため、保存を止めています。')}}
+// 別のタブで増えた記録を消さないよう、毎回読み直してから保存する
+function change(f){load();if(broken)return false;const next=f(all);
+ try{localStorage.setItem(KEY,JSON.stringify({v:1,entries:next}));all=next;return true}catch{note('この端末に保存できませんでした。空き容量か、プライベートモードになっていないかをご確認ください。');return false}}
+const put=r=>change(a=>[...a.filter(x=>x.id!==r.id),r]);
+let sel=today(),Y=+sel.slice(0,4),M=+sel.slice(5,7),kind=KINDS[0],edit=null,gone=null,tt=0,per='m';
+const tot=a=>{const b=a.reduce((s,r)=>s+r.buy,0),k=a.reduce((s,r)=>s+r.back,0);return{b,k,n:k-b}};
+const kinds=()=>$('kinds').innerHTML=KINDS.map(k=>`<button type="button" class="dot" ${c(k)} data-k="${k}" aria-pressed="${k===kind}">${k}</button>`).join('');
+const st=()=>document.body.classList.contains('st'),yr=()=>per==='y'&&st(),every=()=>per==='a'&&st();
+function draw(){
+ const rows=all.filter(r=>r.date.startsWith(Y+'-')),mo=rows.filter(r=>r.date.startsWith(Y+'-'+pad(M))),base=every()?all:yr()?rows:mo,t=tot(base),name=every()?'これまで全部':yr()?`${Y}年`:`${Y}年${M}月`;
+ $('ttl').textContent=name;$('kT').textContent=name+'の種類別';
+ for(const b of $('per').children)b.setAttribute('aria-pressed',b.dataset.p===per);
+ $('prev').hidden=$('next').hidden=every();
+ $('prev').ariaLabel=yr()?'前の年':'前の月';$('next').ariaLabel=yr()?'次の年':'次の月';
+ $('sNet').textContent=sg(t.n)+'円';$('sNet').className=t.n<0?'m':'';
+ $('sBuy').textContent=yen(t.b);$('sBack').textContent=yen(t.k);$('sRate').textContent=t.b?Math.round(t.k/t.b*100)+'%':'−';
+ const first=new Date(Y,M-1,1).getDay(),len=new Date(Y,M,0).getDate(),td=today();let h='<span></span>'.repeat(first);
+ for(let d=1;d<=len;d++){const k=key(Y,M,d),a=mo.filter(r=>r.date===k),n=tot(a).n,ks=[...new Set(a.map(r=>r.kind))];
+  h+=`<button data-d="${k}" class="${a.length?n<0?'md':'pd':''} ${k===sel?'sel':''} ${k===td?'td':''}" aria-pressed="${k===sel}" aria-label="${M}月${d}日${a.length?' '+esc(ks.join('、'))+' '+sg(n)+'円':''}"><i>${d}</i>${a.length?`<em>${ks.map(x=>`<u ${c(x)}></u>`).join('')}</em><b class="${cls(n)}">${innerWidth<600?short(n):sg(n)}</b>`:''}</button>`}
+ const fd=document.activeElement?.dataset?.d;$('cal').innerHTML=h;if(fd)$('cal').querySelector(`[data-d="${fd}"]`)?.focus();
+ const p=sel.split('-').map(Number),day=all.filter(r=>r.date===sel).sort((a,b)=>a.at-b.at);
+ $('dayT').textContent=`${p[1]}月${p[2]}日（${'日月火水木金土'[new Date(p[0],p[1]-1,p[2]).getDay()]}）`;
+ $('list').innerHTML=day.map(r=>`<li><span class="dot" ${c(r.kind)}>${esc(r.kind)}</span><b class="${cls(r.back-r.buy)}">${sg(r.back-r.buy)}円</b><small>${yen(r.buy)} → ${yen(r.back)}${r.memo?'<br>'+esc(r.memo):''}</small><span class="bt"><button data-e="${esc(r.id)}">直す</button><button data-x="${esc(r.id)}">消す</button></span></li>`).join('');
+ $('save').textContent=edit?'直した内容で保存する':'記録する';$('cancel').hidden=!edit;
+ $('byK').innerHTML=[...new Set(base.map(r=>r.kind))].map(k=>[k,tot(base.filter(r=>r.kind===k))]).map(([k,v])=>`<div class="k"><span class="dot" ${c(k)}>${esc(k)}</span><span>${v.b?'回収率 '+Math.round(v.k/v.b*100)+'%':''}</span><b class="${cls(v.n)}">${sg(v.n)}円</b></div>`).join('')||'<p>記録はまだありません。</p>';
+ const ms=[...Array(12)].map((_,i)=>tot(rows.filter(r=>r.date.startsWith(Y+'-'+pad(i+1))))),mx=Math.max(1,...ms.map(v=>Math.abs(v.n)));
+ $('yT').textContent=`${Y}年の合計 ${sg(tot(rows).n)}円`;
+ $('year').innerHTML=ms.map((v,i)=>`<button data-m="${i+1}" class="${i+1===M?'cur':''}"><span>${i+1}月</span><span class="ax">${v.n?`<span class="${v.n<0?'l':'r'}" style="width:${Math.abs(v.n)/mx*100}%"></span>`:''}</span><b class="${cls(v.n)}">${v.b||v.k?sg(v.n)+'円':'−'}</b></button>`).join('');
+}
+const clear=()=>{edit=null;$('buy').value=$('back').value=$('memo').value='';$('err').hidden=true};
+function go(d){if(edit)clear();sel=d;Y=+d.slice(0,4);M=+d.slice(5,7);draw()}
+const move=n=>{const d=new Date(Y,M-1+n,1),y=d.getFullYear(),m=d.getMonth()+1,t=today();go(t.startsWith(y+'-'+pad(m))?t:key(y,m,1))};
+const fail=(t,i='err')=>{$(i).textContent=t;$(i).hidden=!t};
+const check=(a,b)=>Number.isNaN(a+b)?'金額は数字で入れてください。':!a&&!b?'使った額か戻った額を入れてください。':'';
+$('prev').onclick=()=>move(yr()?-12:-1);$('next').onclick=()=>move(yr()?12:1);$('now').onclick=()=>{if(every())per='m';go(today())};
+$('per').onclick=e=>{const p=e.target.dataset.p;if(p){per=p;draw()}};
+$('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b)go(b.dataset.d)};
+$('year').onclick=e=>{const b=e.target.closest('[data-m]');if(b){per='m';move(+b.dataset.m-M);scrollTo(0,0)}};
+$('kinds').onclick=e=>{const b=e.target.closest('[data-k]');if(b){kind=b.dataset.k;kinds();$('kinds').querySelector('[aria-pressed=true]').focus()}};
+$('quick').innerHTML=[100,500,1000,5000].map(v=>`<button type="button" data-q="${v}">+${v.toLocaleString()}</button>`).join('');
+$('quick').onclick=e=>{const q=e.target.dataset.q;if(q)$('buy').value=(num($('buy').value)||0)+ +q};
+$('cancel').onclick=()=>{clear();draw()};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=all.find(r=>r.id===(b.dataset.e||b.dataset.x));if(!r)return;
+ if(b.dataset.e){edit=r.id;kind=r.kind;kinds();$('buy').value=r.buy;$('back').value=r.back;$('memo').value=r.memo;draw();$('buy').focus();return}
+ if(change(a=>a.filter(x=>x.id!==r.id))){if(edit===r.id)clear();draw();gone=r;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,8000)}};
+$('undo').onclick=()=>{if(gone&&put(gone)){gone=null;$('toast').hidden=true;draw()}};
+$('f').onsubmit=e=>{e.preventDefault();const buy=num($('buy').value),back=num($('back').value),x=check(buy,back);if(x)return fail(x);
+ const old=all.find(r=>r.id===edit);if(put({id:old?.id||uid(),date:sel,kind,memo:$('memo').value.trim(),buy,back,at:old?.at||Date.now()})){clear();draw()}};
+
+// スクショ：読み取り → 「この内容でいいですか？」 → 記録
+let queue=[],busy=false,shot='',into='pBuy';
+const msg=t=>{$('sm').hidden=!t;$('sm').textContent=t||''};
+$('pKind').innerHTML=KINDS.map(k=>`<option>${k}</option>`).join('');
+const warn=()=>{const b=num($('pBuy').value),k=num($('pBack').value);$('pNet').textContent=Number.isNaN(b+k)?'':sg(k-b)+'円';$('pNet').className=cls(k-b);
+ fail(all.some(r=>r.date===$('pDate').value&&r.buy===b&&r.back===k&&(b||k))?'同じ日・同じ金額の記録がすでにあります。':'','pDup')};
+async function next(){
+ if(busy||!$('pend').hidden||!queue.length)return;
+ busy=true;$('shot').disabled=true;const f=queue.shift(),day=sel;msg('文字の読み取りを準備しています。はじめての時は少し時間がかかります。');
+ let r={date:'',kind:'',buy:0,back:0,memo:'',found:[]},bad=false;
+ try{r=await OCR.read(f,today(),m=>{if(m.status==='recognizing text')msg(`スクショを読み取っています… ${Math.round(m.progress*100)}%`)})}catch{bad=true}
+ busy=false;$('shot').disabled=false;msg('');
+ URL.revokeObjectURL(shot);shot=URL.createObjectURL(f);$('pImg').src=shot;
+ $('pDate').value=r.date||day;$('pKind').value=r.kind||kind;$('pBuy').value=r.buy||'';$('pBack').value=r.back||'';$('pMemo').value=r.memo;
+ $('pMsg').textContent=(bad?'文字を読み取れませんでした。通信の状態をご確認いただくか、画像を見ながら入れてください。':r.buy||r.back?'読み間違いがあるので、画像と見比べてください。':'金額をうまく読み取れませんでした。画像を見ながら入れてください。')+(r.date?'':'日付は読み取れなかったので、選んでいる日にしています。');
+ $('pNums').innerHTML=r.found.map(v=>`<button type="button" data-v="${v}">${v.toLocaleString()}</button>`).join('');$('pN').hidden=!r.found.length;
+ into='pBuy';fail('','pErr');$('pend').hidden=false;warn();$('pend').scrollIntoView({block:'start'});
+}
+const add=fs=>{const a=[...fs].filter(f=>f.type.startsWith('image/'));if(!a.length)return;if(st())location.hash='calendar';queue.push(...a);next()};
+const shut=()=>{$('pend').hidden=true;$('pImg').removeAttribute('src');URL.revokeObjectURL(shot);next()};
+$('shot').onclick=()=>$('file').click();
+$('file').onchange=e=>{const a=[...e.target.files];e.target.value='';add(a)};
+addEventListener('paste',e=>{const a=[...e.clipboardData?.files||[]].filter(f=>f.type.startsWith('image/'));if(a.length){e.preventDefault();add(a)}});
+for(const i of['pBuy','pBack'])$(i).onfocus=()=>{into=i};
+$('pend').oninput=warn;
+$('pNums').onclick=e=>{const v=e.target.dataset.v;if(v){$(into).value=v;into=into==='pBuy'?'pBack':'pBuy';warn()}};
+$('pend').onsubmit=e=>{e.preventDefault();const buy=num($('pBuy').value),back=num($('pBack').value),d=$('pDate').value,x=isDate(d)?check(buy,back):'日付を入れてください。';if(x)return fail(x,'pErr');
+ if(put({id:uid(),date:d,kind:$('pKind').value,memo:$('pMemo').value.trim(),buy,back,at:Date.now()})){go(d);shut();if(!queue.length&&!busy)msg('記録しました。')}};
+$('pNo').onclick=shut;
+
+// バックアップ
+$('out').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,entries:all},null,1)],{type:'application/json'}));a.download=`shushi-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);$('bk').textContent=`${all.length}件を書き出しました。`};
+$('in').onclick=()=>$('inF').click();
+$('inF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;
+ try{d=parse(await f.text())}catch{$('bk').textContent='このファイルは読み込めませんでした。書き出したファイルを選んでください。';return}
+ const had=new Set(all.map(r=>r.id)),fresh=d.filter(r=>!had.has(r.id));
+ if(change(a=>[...a,...fresh])){$('bk').textContent=`${fresh.length}件を追加しました。${d.length-fresh.length?`すでにある${d.length-fresh.length}件はそのままです。`:''}`;draw()}};
+
+const view=()=>{const s=location.hash==='#stats';document.body.classList.toggle('st',s);$('vCal').hidden=s;$('vSt').hidden=!s;
+ for(const[i,on]of[['tc',!s],['ts',s]])on?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');draw();scrollTo(0,0)};
+note('');load();kinds();addEventListener('hashchange',view);view();
+addEventListener('storage',e=>{if(e.key===KEY){load();draw()}});
+let wide=innerWidth<600;addEventListener('resize',()=>{if(wide!==innerWidth<600){wide=!wide;draw()}});
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}

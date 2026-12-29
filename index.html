@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>収支カレンダー</title>
+<meta name="description" content="競馬・競艇・競輪・宝くじ・パチンコ・パチスロの収支をつけるカレンダー。記録はこの端末の中だけに保存されます。">
+<meta name="theme-color" content="#0d5c39">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1510);--ink:light-dark(#13201a,#e9f1ec);--sub:light-dark(#53625a,#a2b3a9);--line:light-dark(#d5ded8,#26382e);--turf:light-dark(#0d5c39,#0c4a2f);--plus:light-dark(#0b6b40,#63d398);--minus:light-dark(#c62a16,#ff8570);--pbg:light-dark(#e4f4ea,#12301f);--mbg:light-dark(#fdeae6,#3a1a14);--soft:light-dark(#f2f6f3,#132019)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+.in{max-width:1120px;margin:auto;padding:0 16px}
+h1,h2,p{margin:0}h2{font-size:20px;font-weight:900}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 14px;cursor:pointer;font-weight:700;white-space:nowrap;flex-shrink:0}
+input,select{font:inherit;color:inherit;width:100%;min-height:44px;font-size:16px;border:1px solid var(--sub);border-radius:8px;background:var(--bg);padding:0 12px}
+:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}
+.p{color:var(--plus)}.m{color:var(--minus)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--turf);color:#fff;padding:16px 0 20px}
+.nav{display:flex;align-items:center;gap:8px}
+.nav h1{flex:1;font-size:clamp(26px,5vw,36px);font-weight:900;line-height:1.05}
+.nav button{background:transparent;border-color:#ffffff66;color:#fff}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.sum div{font-size:14px;color:#d7eadf}
+.sum b{display:block;font-size:clamp(17px,4.2vw,28px);line-height:1.2;font-weight:900;color:#fff;white-space:nowrap}
+.sum b.m{color:#ffc2b5}
+@media(max-width:520px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.sum b{font-size:24px}}
+header{padding-bottom:0}
+body:not(.st) .sum{display:block;margin-top:10px}
+body:not(.st) .sum div{display:flex;align-items:baseline;gap:12px}
+body:not(.st) .sum div+div{display:none}
+.tabs{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}
+.tabs a{color:#d7eadf;text-decoration:none;text-align:center;font-weight:700;font-size:17px;padding:11px 0;border-bottom:4px solid transparent}
+.tabs a[aria-current]{color:#fff;border-color:#fff}
+#note{background:var(--mbg);padding:10px 0}
+</style>
+<header><div class="in">
+<div class="nav"><h1 id="ttl">収支カレンダー</h1><button id="prev" aria-label="前の月">←</button><button id="now">今日</button><button id="next" aria-label="次の月">→</button></div>
+<div class="sum"><div>差額<b id="sNet">0円</b></div><div>使った額<b id="sBuy">0円</b></div><div>戻った額<b id="sBack">0円</b></div><div>回収率<b id="sRate">−</b></div></div>
+<nav class="tabs" aria-label="画面"><a href="#calendar" id="tc" aria-current="page">カレンダー</a><a href="#stats" id="ts">種類・統計</a></nav>
+</div></header>
+<div id="note" role="status" hidden><div class="in" id="noteT"></div></div>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:28px;padding-block:20px 32px}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr);gap:20px}}
+.wk,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wk{font-size:14px;font-weight:700;text-align:center;padding-bottom:6px;color:var(--sub)}
+.wk :first-child{color:var(--minus)}.wk :last-child{color:light-dark(#1c57b5,#8db8ff)}
+.cal button{min-height:clamp(58px,9vw,84px);padding:5px 4px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;text-align:left;padding-inline:1px;font-size:15px;line-height:1.2;background:var(--soft);border:2px solid transparent;border-radius:6px}
+.cal .pd{background:var(--pbg)}.cal .md{background:var(--mbg)}
+.cal .sel{border-color:var(--ink)}
+.cal .td i{background:var(--turf);color:#fff;border-radius:4px;padding:1px 6px;align-self:flex-start}
+.cal i{font-style:normal;padding:1px 2px}
+.cal b{font-size:clamp(13px,2.1vw,17px);font-weight:900;text-align:right;white-space:nowrap}
+#dayT{margin-bottom:10px}
+#list{list-style:none;margin:0 0 14px;padding:0}
+#list li{border-bottom:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+#list small{font-size:14px;color:var(--sub);overflow-wrap:anywhere}
+#list .bt{display:flex;gap:6px;justify-content:flex-end}
+#list .bt button{font-size:14px;padding:0 10px}
+form{display:grid;gap:12px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+fieldset button[aria-pressed=true]{background:var(--c);color:#fff;border-color:var(--c)}
+.dot::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:7px;vertical-align:-1px}
+[aria-pressed=true].dot::before{background:#fff}
+.cal em{display:flex;gap:2px;height:6px;margin:0 2px}
+.cal em u{flex:1;max-width:22px;border-radius:2px;background:var(--c)}
+fieldset button{padding:0 11px;font-size:15px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{font-size:14px;font-weight:700;display:block}
+.go{background:var(--turf);border-color:var(--turf);color:#fff;flex:1;font-size:17px}
+.row{display:flex;gap:8px}
+#err,#pErr,#pDup{color:var(--minus);font-weight:700}
+#shot{width:100%;border:2px solid var(--turf);margin-bottom:12px}
+#sm{margin-bottom:12px;font-weight:700}
+#pend{background:var(--soft);border:2px solid var(--turf);border-radius:8px;padding:14px;margin-bottom:20px;scroll-margin-top:12px}
+#pend h3{margin:0;font-size:20px;font-weight:900}
+.pic{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.pic img{display:block;width:100%;min-width:560px}
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.net{display:flex;justify-content:space-between;font-size:18px;font-weight:700}
+</style>
+<main class="in main" id="vCal">
+<section aria-label="カレンダー"><div class="wk"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div><div class="cal" id="cal"></div></section>
+<section>
+<h2 id="dayT"></h2>
+<ul id="list"></ul>
+<button type="button" id="shot">スクショから入力</button><input type="file" id="file" accept="image/*" multiple hidden>
+<p id="sm" role="status" hidden></p>
+<form id="pend" autocomplete="off" hidden>
+<h3>この内容でいいですか？</h3><p id="pMsg"></p>
+<div class="pic"><img id="pImg" alt="選んだスクショ"></div>
+<div class="two"><label>日付<input id="pDate" type="date"></label><label>種類<select id="pKind"></select></label></div>
+<div class="two"><label>使った額（円）<input id="pBuy" inputmode="numeric" placeholder="0"></label><label>戻った額（円）<input id="pBack" inputmode="numeric" placeholder="0"></label></div>
+<div id="pN"><label>画像にあった金額（タップで入ります）</label><div class="nums" id="pNums"></div></div>
+<label>メモ<input id="pMemo" maxlength="200"></label>
+<p class="net"><span>差額</span><span id="pNet"></span></p>
+<p id="pDup" role="status" hidden></p><p id="pErr" role="alert" hidden></p>
+<div class="row"><button class="go">はい、記録する</button><button type="button" id="pNo">やめる</button></div>
+</form>
+<form id="f" autocomplete="off">
+<fieldset id="kinds" aria-label="種類"></fieldset>
+<div class="two"><label>使った額（円）<input id="buy" inputmode="numeric" placeholder="0"></label><label>戻った額（円）<input id="back" inputmode="numeric" placeholder="0"></label></div>
+<fieldset id="quick" aria-label="使った額に足す"></fieldset>
+<label>メモ（なくても大丈夫です）<input id="memo" maxlength="200" placeholder="レース名、買い目など"></label>
+<p id="err" role="alert" hidden></p>
+<div class="row"><button class="go" id="save">記録する</button><button type="button" id="cancel" hidden>やめる</button></div>
+</form>
+</section>
+</main>
+
+<style>
+.low{background:var(--soft);padding:28px 0 40px}
+.low .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+@media(max-width:820px){.low .in{grid-template-columns:minmax(0,1fr)}}
+.low h2{margin-bottom:10px}
+.bk{grid-column:1/-1}.bk p{margin-bottom:10px;max-width:44em}
+.k{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
+.k b{min-width:6em;text-align:right}
+#year button{display:grid;grid-template-columns:3em minmax(0,1fr) 7em;gap:8px;align-items:center;width:100%;background:transparent;border:0;border-radius:6px;padding:0 6px;text-align:left}
+#year .cur{background:var(--bg)}
+#year b{text-align:right}
+.ax{display:grid;grid-template-columns:1fr 1fr;height:16px;background:linear-gradient(var(--sub),var(--sub)) center/1px 100% no-repeat}
+.ax span{display:block;height:100%}
+.ax .l{justify-self:end;background:var(--minus)}.ax .r{grid-column:2;background:var(--plus)}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between}
+#toast button{background:transparent;color:inherit;border-color:currentColor}
+</style>
+<div class="low" id="vSt" hidden><div class="in">
+<section><fieldset id="per" aria-label="集計の期間" style="--c:var(--turf);margin-bottom:20px"><button type="button" data-p="m">月で見る</button><button type="button" data-p="y">年で見る</button><button type="button" data-p="a">全部</button></fieldset><h2 id="kT"></h2><div id="byK"></div></section>
+<section><h2 id="yT"></h2><div id="year"></div></section>
+<section class="bk"><h2>バックアップ</h2><p>記録はこの端末の中だけにあります。機種変更やブラウザのデータ消去で消えてしまうので、ときどき書き出してください。</p><div class="row"><button id="out">書き出す</button><button id="in">取り込む</button><input type="file" id="inF" accept=".json,application/json" hidden></div><p id="bk" role="status"></p></section>
+</div></div>
+<div id="toast" role="status" hidden><span>記録を消しました</span><button id="undo">元に戻す</button></div>
+
+<script src="ocr.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
