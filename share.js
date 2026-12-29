@@ -66,7 +66,10 @@ async function make(){
 const KN=r=>A.KINDS.indexOf(r.kind),man=v=>Math.floor(v/1e4);
 // 100円あたりの配当。スクショから読めた額か、全体の倍率（これより高い券が必ずある）の大きいほう
 const per=r=>KN(r)<4&&KN(r)>=0?Math.max(r.best||0,r.buy?r.back/r.buy*100:0):0;
-const big=r=>{const n=man(per(r)),k=KN(r);return r.back&&n>=1?[(n>1?n:'')+'万'+(k<2?'馬券':k===2?'舟券':'車券'),'的中！',1]:null};
+// パチンコは1玉4円、パチスロは1枚20円で割る。レートがこれより低ければ、実際の玉数・枚数はもっと多い
+const big=r=>{const n=man(per(r)),k=KN(r),u={パチンコ:[4,'万発'],パチスロ:[20,'万枚']}[r.kind];
+ if(u){const m=man(r.back/u[0]);return r.back>r.buy&&m>=1?[(m>1?m:'')+u[1],'出た！',1]:null}
+ return r.back&&n>=1?[(n>1?n:'')+'万'+(k<2?'馬券':k===2?'舟券':'車券'),'的中！',1]:null};
 const stamps=r=>{const net=r.back-r.buy,k=KN(r),n=man(r.back),hit=k>=0&&k<4?'的中！':r.kind==='宝くじ'?'当せん！':'勝ち！',out=[];
  if(r.back>=1e6)out.push(['帯',n+'万円',1]);const b=big(r);if(b)out.push(b);
  if(!out.length)out.push(net>0?n?[n+'万円',hit]:[hit.slice(0,-1)]:net===0?['トントン']:r.back?['おしい']:['残念']);return out};
