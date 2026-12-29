@@ -46,9 +46,14 @@ for(const id of['place','machine']){
 const places=(p,m)=>{fill('place',kind,p);fill('machine',kind,m)};
 const kinds=()=>{const keep=i=>{const v=$(i).value;return opts(i,kind)?.includes(v)?v:''};places(keep('place'),keep('machine'));$('kinds').innerHTML=KINDS.map(k=>`<button type="button" class="dot" ${c(k)} data-k="${k}" aria-pressed="${k===kind}">${k}</button>`).join('')};
 const st=()=>document.body.classList.contains('st'),yr=()=>per==='y'&&st(),every=()=>per==='a'&&st();
+// 統計で見る種類。「競馬」はJRAとNARの両方
+let flt='';const hit=r=>!flt||r.kind===flt||flt==='競馬'&&KINDS.indexOf(r.kind)<2;
+const chips=a=>{const h=KINDS.filter(k=>k===flt||a.some(r=>r.kind===k)),l=[['','すべて'],...(flt==='競馬'||h.some(k=>KINDS.indexOf(k)<2)?[['競馬','競馬']]:[]),...h.map(k=>[k,k])];
+ $('flt').innerHTML=l.map(([v,t])=>`<button type="button" ${KINDS.includes(v)?'class="dot" '+c(v):'style="--c:var(--turf)"'} data-f="${v}" aria-pressed="${v===flt}">${t}</button>`).join('')};
 function draw(){
- const rows=all.filter(r=>r.date.startsWith(Y+'-')),mo=rows.filter(r=>r.date.startsWith(Y+'-'+pad(M))),base=every()?all:yr()?rows:mo,t=tot(base),name=every()?'これまで全部':yr()?`${Y}年`:`${Y}年${M}月`;
- $('ttl').textContent=name;$('kT').textContent=name+'の種類別';
+ const src=st()?all.filter(hit):all;chips(all);
+ const rows=src.filter(r=>r.date.startsWith(Y+'-')),mo=rows.filter(r=>r.date.startsWith(Y+'-'+pad(M))),base=every()?src:yr()?rows:mo,t=tot(base),name=every()?'これまで全部':yr()?`${Y}年`:`${Y}年${M}月`;
+ $('ttl').textContent=name;$('kT').textContent=name+'の種類別';$('kT').hidden=$('byK').hidden=KINDS.includes(flt);
  for(const b of $('per').children)b.setAttribute('aria-pressed',b.dataset.p===per);
  $('prev').hidden=$('next').hidden=every();
  $('prev').ariaLabel=yr()?'前の年':'前の月';$('next').ariaLabel=yr()?'次の年':'次の月';
@@ -67,7 +72,7 @@ function draw(){
   $(box).hidden=!m.size;$(out).innerHTML=[...m.values()].map(a=>[a[0],tot(a)]).sort((a,b)=>b[1].b-a[1].b).map(([r,v])=>`<div class="k"><span class="dot" ${c(r.kind)}>${esc(r[f]||word(f,r.kind)+none)}</span><span>${v.b?'回収率 '+Math.round(v.k/v.b*100)+'%':''}</span><b class="${cls(v.n)}">${sg(v.n)}円</b></div>`).join('')};
  group('byPb','byP','place','の指定なし');group('byMb','byM','machine','の指定なし');
  const ms=[...Array(12)].map((_,i)=>tot(rows.filter(r=>r.date.startsWith(Y+'-'+pad(i+1))))),mx=Math.max(1,...ms.map(v=>Math.abs(v.n)));
- $('yT').textContent=`${Y}年の合計 ${sg(tot(rows).n)}円`;
+ $('yT').textContent=`${Y}年の${flt||'合計'} ${sg(tot(rows).n)}円`;
  $('year').innerHTML=ms.map((v,i)=>`<button data-m="${i+1}" class="${i+1===M?'cur':''}"><span>${i+1}月</span><span class="ax">${v.n?`<span class="${v.n<0?'l':'r'}" style="width:${Math.abs(v.n)/mx*100}%"></span>`:''}</span><b class="${cls(v.n)}">${v.b||v.k?sg(v.n)+'円':'−'}</b></button>`).join('');
 }
 const clear=()=>{edit=null;places();$('buy').value=$('back').value=$('memo').value='';$('err').hidden=true};
@@ -77,6 +82,7 @@ const fail=(t,i='err')=>{$(i).textContent=t;$(i).hidden=!t};
 const check=(a,b)=>Number.isNaN(a+b)?'金額は数字で入れてください。':!a&&!b?'使った額か戻った額を入れてください。':'';
 $('prev').onclick=()=>move(yr()?-12:-1);$('next').onclick=()=>move(yr()?12:1);$('now').onclick=()=>{if(every())per='m';go(today())};
 $('per').onclick=e=>{const p=e.target.dataset.p;if(p){per=p;draw()}};
+$('flt').onclick=e=>{const b=e.target.closest('[data-f]');if(b){flt=b.dataset.f;draw();$('flt').querySelector('[aria-pressed=true]').focus()}};
 $('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b){go(b.dataset.d);if(innerWidth<=820)$('dayT').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}};
 // スマホではカレンダーを1画面ぴったりにするため、見出しの高さを測っておく
 const fit=new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+$('note').offsetHeight+'px'));fit.observe(document.querySelector('header'));fit.observe($('note'));
