@@ -59,7 +59,9 @@ const fail=(t,i='err')=>{$(i).textContent=t;$(i).hidden=!t};
 const check=(a,b)=>Number.isNaN(a+b)?'金額は数字で入れてください。':!a&&!b?'使った額か戻った額を入れてください。':'';
 $('prev').onclick=()=>move(yr()?-12:-1);$('next').onclick=()=>move(yr()?12:1);$('now').onclick=()=>{if(every())per='m';go(today())};
 $('per').onclick=e=>{const p=e.target.dataset.p;if(p){per=p;draw()}};
-$('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b)go(b.dataset.d)};
+$('cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b){go(b.dataset.d);if(innerWidth<=820)$('dayT').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}};
+// スマホではカレンダーを1画面ぴったりにするため、見出しの高さを測っておく
+const fit=new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+$('note').offsetHeight+'px'));fit.observe(document.querySelector('header'));fit.observe($('note'));
 $('year').onclick=e=>{const b=e.target.closest('[data-m]');if(b){per='m';move(+b.dataset.m-M);scrollTo(0,0)}};
 $('kinds').onclick=e=>{const b=e.target.closest('[data-k]');if(b){kind=b.dataset.k;kinds();$('kinds').querySelector('[aria-pressed=true]').focus()}};
 $('quick').innerHTML=[100,500,1000,5000].map(v=>`<button type="button" data-q="${v}">+${v.toLocaleString()}</button>`).join('');

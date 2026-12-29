@@ -70,7 +70,8 @@ body:not(.st) .sum div+div{display:none}
 #list{list-style:none;margin:0 0 14px;padding:0}
 #list li{border-bottom:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
 #list small{font-size:14px;color:var(--sub);overflow-wrap:anywhere}
-#list .bt{display:flex;gap:6px;justify-content:flex-end}
+#list .bt{display:flex;gap:6px;justify-content:flex-end;align-items:flex-start}
+@media(max-width:820px){.main{padding-top:0}#cs{height:calc(100svh - var(--hh,170px));min-height:400px;padding:12px 0;display:flex;flex-direction:column}#cs .cal{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}#cs .cal button{min-height:0;height:100%}#dayT{scroll-margin-top:14px}}
 #list .bt button{font-size:14px;padding:0 10px}
 form{display:grid;gap:12px}
 fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
@@ -95,7 +96,7 @@ label{font-size:14px;font-weight:700;display:block}
 .net{display:flex;justify-content:space-between;font-size:18px;font-weight:700}
 </style>
 <main class="in main" id="vCal">
-<section aria-label="カレンダー"><div class="wk"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div><div class="cal" id="cal"></div></section>
+<section aria-label="カレンダー" id="cs"><div class="wk"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div><div class="cal" id="cal"></div></section>
 <section>
 <h2 id="dayT"></h2>
 <ul id="list"></ul>
