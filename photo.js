@@ -1,0 +1,50 @@
+// 記録に付けるスクショ。保存先（window.photoStore）はページごとに違う。
+{
+const A=window.app,$=i=>document.getElementById(i),esc=A.esc,urls=new Map;
+let S=null,target='',open=null;
+const say=t=>{$('sm').hidden=!t;$('sm').textContent=t||''};
+// 文字が読める大きさのまま、容量を小さくする
+async function small(file){
+ const u=URL.createObjectURL(file),i=new Image;
+ try{i.src=u;await i.decode()}finally{URL.revokeObjectURL(u)}
+ const k=Math.min(1,1400/i.naturalWidth,Math.sqrt(6e6/(i.naturalWidth*i.naturalHeight))),c=document.createElement('canvas');
+ c.width=Math.max(1,i.naturalWidth*k);c.height=Math.max(1,i.naturalHeight*k);
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);
+ return new Promise((ok,ng)=>c.toBlob(b=>b?ok(b):ng(Error('blob')),'image/jpeg',.82));
+}
+const url=id=>{if(!urls.has(id))urls.set(id,Promise.resolve(S.url(id)).catch(()=>''));return urls.get(id)};
+const pic=(r,p)=>`<button type="button" class="pic1" data-view="${esc(r.id)}" data-p="${esc(p)}" aria-label="スクショを見る"><img alt="" data-src="${esc(p)}"></button>`;
+const P=window.photo={
+ thumbs:r=>S&&r.pics?.length?`<span class="ph">${r.pics.map(p=>pic(r,p)).join('')}</span>`:'',
+ btn:r=>S?`<button type="button" data-pic="${esc(r.id)}">画像を付ける</button>`:'',
+ async add(files){const ids=[];for(const f of files)ids.push(await S.save(await small(f)));return ids},
+ drop(ids){for(const p of ids||[]){urls.delete(p);Promise.resolve(S?.del(p)).catch(()=>{})}},
+ // 統計の「残したスクショ」。勝った額の大きい順に並べる
+ album(base){
+  if(!S)return;const l=base.filter(r=>r.pics?.length).sort((a,b)=>(b.back-b.buy)-(a.back-a.buy));
+  $('alb').hidden=false;
+  $('albL').innerHTML=l.map(r=>`<div>${pic(r,r.pics[0])}<b class="${A.cls(r.back-r.buy)}">${A.sg(r.back-r.buy)}円</b><small>${esc(r.date.replaceAll('-','/'))}<br>${esc(r.place||r.kind)}${r.pics.length>1?`（${r.pics.length}枚）`:''}</small></div>`).join('')||'<p>まだありません。大勝ちしたときのスクショを残すと、勝った額の大きい順に並びます。</p>';
+ },
+ hydrate(){if(S)for(const i of document.querySelectorAll('img[data-src]:not([src])'))url(i.dataset.src).then(u=>{if(u)i.src=u})},
+};
+const shut=()=>$('pv').close();
+document.addEventListener('click',async e=>{
+ const v=e.target.closest('[data-view]'),b=e.target.closest('[data-pic]');
+ if(b){target=b.dataset.pic;$('picF').click()}
+ if(v){const r=A.find(v.dataset.view);if(!r)return;open={id:r.id,p:v.dataset.p};$('pvD').textContent='この画像を消す';
+  $('pvT').textContent=`${r.date.replaceAll('-','/')}　${[r.kind,r.place,r.machine].filter(Boolean).join(' ')}　${A.sg(r.back-r.buy)}円`;
+  $('pvI').removeAttribute('src');$('pvI').style.width='';$('pv').showModal();const u=await url(open.p);if(u)$('pvI').src=u;else $('pvT').textContent+='（画像が見つかりません）'}
+});
+$('picF').onchange=async e=>{
+ const f=[...e.target.files];e.target.value='';if(!f.length)return;say('画像を保存しています…');
+ try{const ids=await P.add(f),r=A.find(target);if(!r||!await A.savePics(r.id,[...(r.pics||[]),...ids])){P.drop(ids);throw 0}say('')}
+ catch{say('画像を保存できませんでした。もう一度お試しください。')}
+};
+$('pvI').onclick=()=>{$('pvI').style.width=$('pvI').style.width?'':'250%'};
+$('pvX').onclick=shut;$('pv').onclick=e=>{if(e.target===$('pv'))shut()};
+$('pvD').onclick=async()=>{
+ if($('pvD').textContent!=='本当に消す'){$('pvD').textContent='本当に消す';return}
+ const r=A.find(open.id);try{if(r&&await A.savePics(r.id,r.pics.filter(p=>p!==open.p)))P.drop([open.p]);shut()}catch{$('pvT').textContent='消せませんでした。もう一度お試しください。'}
+};
+window.photoStore.then(s=>{if(s){S=s;$('keepL').hidden=false;A.draw()}}).catch(()=>{});
+}
