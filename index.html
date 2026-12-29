@@ -113,6 +113,11 @@ label{font-size:14px;font-weight:700;display:block}
 .rd{scroll-margin-top:124px}.wk1{border:3px solid #f0b429;border-radius:10px;padding:0 10px 6px}
 @media(max-width:820px){#vRc{padding-top:12px}}
 #rt{position:fixed;left:16px;right:16px;bottom:calc(var(--tb,62px) + 12px);z-index:6;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 16px;font-weight:700;text-align:center;box-shadow:0 3px 14px #0005}#rt:empty{display:none}
+#sv{border:0;border-radius:10px;padding:14px;width:min(94vw,460px);max-height:94vh;background:var(--bg);color:var(--ink)}#sv::backdrop{background:#000c}#sv h2{margin-bottom:8px}#sv .big{max-height:36vh}#sv .big img{border-radius:6px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}.ck[hidden]{display:none}.ck input{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--turf)}
+#svW{white-space:pre-line;background:var(--soft);border-radius:8px;padding:12px 14px;margin-bottom:6px}#svW[hidden]{display:none}
+#sv p{font-weight:700;font-size:15px}.sb{display:grid;gap:8px}#svT[hidden],#svG[hidden]{display:none}#svG{background:var(--turf);font-size:17px}#svT{background:#1c57b5}#svL{background:#06803a}#svG,#svL,#svT{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;color:#fff;font-weight:700;text-decoration:none}
+mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border:2px solid #c1121f;background:transparent;color:light-dark(#c1121f,#ff8f86);font-size:14px;font-weight:900;line-height:1.5;white-space:nowrap}mark.hot{background:#f5b921;border-color:#f5b921;color:#8c0d17}
 #sm{margin-bottom:12px;font-weight:700}
 #pend{background:var(--soft);border:2px solid var(--turf);border-radius:8px;padding:14px;margin-bottom:20px;scroll-margin-top:12px}
 #pend h3{margin:0;font-size:20px;font-weight:900}
@@ -188,6 +193,7 @@ label{font-size:14px;font-weight:700;display:block}
 <div class="low" id="vRc" hidden><div class="in" style="display:block"><h2 style="font-size:26px">2027年の重賞</h2><div id="rbar"><div id="rs" role="group" aria-label="競技" style="--c:var(--turf)"><button type="button" data-s="競馬">競馬</button><button type="button" data-s="競艇">競艇</button><button type="button" data-s="競輪">競輪</button><select id="rf" aria-label="しぼり込み"></select></div><div id="rm" role="group" aria-label="月へ移動"></div></div><div id="rl"></div><p class="src">2027年の日程で、2026年12月時点の情報です。競馬はJRA公式の重賞一覧と地方競馬ダート主要競走一覧、競艇は日本モーターボート競走会の発表（SGとプレミアムG1）、競輪はJKAの発表をまとめた一覧をもとにしています。根岸S、オーシャンS、キーンランドC、みやこS、武蔵野SはGⅡ、キャピタルSはGⅢへの昇格を申請中です。競艇の周年記念などのG1とG2は入っていません。競輪の「記念競輪」は正式な名前がまだ出ていないものです。日程は変わることがあるので、買う前に主催者の発表をご確認ください。</p></div></div>
 <div class="low" id="vSh" hidden><div class="in" style="display:block"><section id="alb" style="grid-column:1/-1" hidden><style>#albL{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}#albL>p{grid-column:1/-1}#albL .pic1{width:100%;height:auto;aspect-ratio:3/4}#albL b{display:block;font-size:18px}#albL small{font-size:14px;color:var(--sub)}</style><h2>残したスクショ</h2><div id="albL"></div></section>
 </div></div>
+<dialog id="sv" aria-label="共有"><h2>この記録を送る</h2><div class="big" id="svB"><img id="svI" alt="送る画像の見本"></div><p id="svW"></p><label class="ck" id="svPL"><input type="checkbox" id="svP">残したスクショも付ける</label><label class="ck" id="svML"><input type="checkbox" id="svM">メモも載せる</label><p id="svE" role="status"></p><div class="sb"><button type="button" class="go" id="svS">画像でLINEなどに送る</button><a id="svG" target="_blank" rel="noopener" hidden>絵を送る（LINEなど）</a><a id="svL" target="_blank" rel="noopener">LINEに文字で送る</a><a id="svT" hidden>ショートメールに文字で送る</a><button type="button" id="svC">文字をコピー</button><button type="button" id="svX">閉じる</button></div></dialog>
 <dialog id="pv" aria-label="スクショ"><p id="pvT"></p><div class="big"><img id="pvI" alt="残したスクショ"></div><div class="row"><button type="button" class="go" id="pvX">閉じる</button><button type="button" id="pvD">この画像を消す</button></div></dialog>
 <input type="file" id="picF" accept="image/*" multiple hidden>
 <nav class="tabs" aria-label="メニュー"><a href="#calendar" id="tc" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/></svg>収支カレンダー</a><a href="#races" id="tr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H3c0 4 2 5 4 5M17 6h4c0 4-2 5-4 5M12 14v4M8 21h8"/></svg>重賞</a><a href="#shots" id="tp"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 17l5-5 4 4 3-3 6 5"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>スクショ</a><a href="#stats" id="ts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M6 21v-7M12 21V5M18 21v-11"/></svg>統計</a></nav>
@@ -198,5 +204,6 @@ label{font-size:14px;font-weight:700;display:block}
 <script src="app.js"></script>
 <script src="photo.js"></script>
 <script src="race.js"></script>
+<script src="share.js"></script>
 </body>
 </html>
