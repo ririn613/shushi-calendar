@@ -31,7 +31,7 @@ const read=(t,k)=>t.split(/[|\n]/).map(s=>{const[d,name,g,place,len]=s.split(' '
   g:k>1?g:g==='L'?'L':g==='-'?'交流':(k?'交流':g[0]==='J'?'J・G':'G')+N[g.at(-1)]}});
 const all=[...read(JRA,0),...read(NAR,1),...read(BOAT,2),...read(BIKE,3)].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.k-b.k);
 const TAB={競馬:[r=>r.k<2,[['すべて',()=>1],['中央',r=>r.k===0],['地方交流',r=>r.k===1],['G1だけ',r=>r.top]]],競艇:[r=>r.k===2,[['すべて',()=>1],['SGだけ',r=>r.top]]],競輪:[r=>r.k===3,[['すべて',()=>1],['G3を除く',r=>!r.low],['G1以上',r=>r.top]]]};
-let sp='競馬',f=0,shown='';
+let sp='競馬',f=0,shown='',tm=0;
 const row=r=>`<button type="button" class="rc" ${A.c(K[r.k])} data-race="${all.indexOf(r)}"><span class="gr${r.top?' top':''}">${r.g}</span><span><b>${r.name}</b><small>${r.place}　${r.len?r.len.replace(/\d+/,'$&m'):md(r.date)+'〜'+md(r.end)}</small></span></button>`;
 window.race={
  // カレンダーの印。競馬はG1の日、競艇のSGと競輪のG1・GPは最終日に付ける
@@ -63,7 +63,8 @@ function list(){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-race]');
  if(b){const r=all[+b.dataset.race],now=A.today(),day=$('dayR').contains(b)?shown:now>=r.date&&now<=r.end?now:r.date;A.prefill(day,K[r.k],r.place,r.name);
-  const s=()=>$('dayT').scrollIntoView({block:'start'});if($('vCal').hidden){addEventListener('hashchange',s,{once:true});location.hash='calendar'}else $('buy').focus({preventScroll:true})}
+  const s=()=>$('dayT').scrollIntoView({block:'start'});if($('vCal').hidden){addEventListener('hashchange',s,{once:true});location.hash='calendar'}
+  $('rt').textContent='メモ欄にレース名を入力しました';clearTimeout(tm);tm=setTimeout(()=>$('rt').textContent='',3500)}
 });
 $('rs').onclick=e=>{const v=e.target.dataset.s;if(v&&v!==sp){sp=v;f=0;list();window.race.enter()}};
 $('rf').onchange=()=>{f=+$('rf').value;list();window.race.enter()};

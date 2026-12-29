@@ -150,7 +150,7 @@ window.photoStore=new Promise((ok,ng)=>{const q=indexedDB.open('shushi-photos',1
   async dump(id){const b=await get(id);return b&&new Promise(ok=>{const f=new FileReader;f.onload=()=>ok(f.result);f.readAsDataURL(b)})}};
 });
 window.photoStore.catch(()=>{});
-window.app={prefill(d,k,p,m){go(d);kind=k;kinds();places(p);if(!$('memo').value)$('memo').value=m},c,go,today,esc,cls,sg,draw,find:id=>all.find(r=>r.id===id),savePics(id,pics){const r=all.find(r=>r.id===id),ok=r&&put({...r,pics});draw();return ok}};
+window.app={prefill(d,k,p,m){go(d);kind=k;kinds();places(p);const o=$('memo'),t=o.value.trim();if(!t||t===o.dataset.auto)o.value=m;else if(!t.includes(m))o.value=(t+' '+m).slice(0,200);o.dataset.auto=o.value===m?m:''},c,go,today,esc,cls,sg,draw,find:id=>all.find(r=>r.id===id),savePics(id,pics){const r=all.find(r=>r.id===id),ok=r&&put({...r,pics});draw();return ok}};
 const view=()=>{const h=location.hash,s=h==='#stats',p=h==='#shots',q=h==='#races';document.body.classList.toggle('st',s);document.body.classList.toggle('sh',p);document.body.classList.toggle('rc1',q);
  $('vCal').hidden=s||p||q;$('vRc').hidden=!q;$('vSt').hidden=!s;$('vSh').hidden=!p;
  for(const[i,on]of[['tc',!s&&!p&&!q],['tr',q],['tp',p],['ts',s]])on?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');draw();scrollTo(0,0);if(q)window.race?.enter()};
