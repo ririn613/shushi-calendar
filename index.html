@@ -92,6 +92,7 @@ label{font-size:14px;font-weight:700;display:block}
 #pend h3{margin:0;font-size:20px;font-weight:900}
 .pic{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
 .pic img{display:block;width:100%;min-width:560px}
+.nn{margin-top:6px}.del{border:0;background:transparent;color:var(--sub);font-size:14px;text-decoration:underline;padding:0}
 .nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .net{display:flex;justify-content:space-between;font-size:18px;font-weight:700}
 </style>
@@ -106,7 +107,7 @@ label{font-size:14px;font-weight:700;display:block}
 <h3>この内容でいいですか？</h3><p id="pMsg"></p>
 <div class="pic"><img id="pImg" alt="選んだスクショ"></div>
 <div class="two"><label>日付<input id="pDate" type="date"></label><label>種類<select id="pKind"></select></label></div>
-<label id="pPlL">競馬場<select id="pPlace"></select></label>
+<div id="pPlaceB"><label id="pPlaceT" for="pPlace">競馬場</label><select id="pPlace"></select></div>
 <div class="two"><label>使った額（円）<input id="pBuy" inputmode="numeric" placeholder="0"></label><label>戻った額（円）<input id="pBack" inputmode="numeric" placeholder="0"></label></div>
 <div id="pN"><label>画像にあった金額（タップで入ります）</label><div class="nums" id="pNums"></div></div>
 <label>メモ<input id="pMemo" maxlength="200"></label>
@@ -116,7 +117,12 @@ label{font-size:14px;font-weight:700;display:block}
 </form>
 <form id="f" autocomplete="off">
 <fieldset id="kinds" aria-label="種類"></fieldset>
-<label id="plL">競馬場<select id="place"></select></label>
+<div id="placeB"><label id="placeT" for="place">競馬場</label><select id="place"></select>
+<div class="row nn" id="placeN" hidden><input id="placeI" maxlength="40" aria-label="競馬場の名前" placeholder="店の名前"><button type="button" id="placeA">登録</button></div>
+<button type="button" class="del" id="placeD" hidden>この名前を一覧から消す</button></div>
+<div id="machineB"><label id="machineT" for="machine">台</label><select id="machine"></select>
+<div class="row nn" id="machineN" hidden><input id="machineI" maxlength="40" aria-label="台の名前" placeholder="台の名前"><button type="button" id="machineA">登録</button></div>
+<button type="button" class="del" id="machineD" hidden>この名前を一覧から消す</button></div>
 <div class="two"><label>使った額（円）<input id="buy" inputmode="numeric" placeholder="0"></label><label>戻った額（円）<input id="back" inputmode="numeric" placeholder="0"></label></div>
 <fieldset id="quick" aria-label="使った額に足す"></fieldset>
 <label>メモ（なくても大丈夫です）<input id="memo" maxlength="200" placeholder="レース名、買い目など"></label>
@@ -146,9 +152,9 @@ label{font-size:14px;font-weight:700;display:block}
 #toast button{background:transparent;color:inherit;border-color:currentColor}
 </style>
 <div class="low" id="vSt" hidden><div class="in">
-<section><fieldset id="per" aria-label="集計の期間" style="--c:var(--turf);margin-bottom:20px"><button type="button" data-p="m">月で見る</button><button type="button" data-p="y">年で見る</button><button type="button" data-p="a">全部</button></fieldset><h2 id="kT"></h2><div id="byK"></div><div id="byPb" hidden><h2 style="margin-top:28px">競馬場別</h2><div id="byP"></div></div></section>
+<section><fieldset id="per" aria-label="集計の期間" style="--c:var(--turf);margin-bottom:20px"><button type="button" data-p="m">月で見る</button><button type="button" data-p="y">年で見る</button><button type="button" data-p="a">全部</button></fieldset><h2 id="kT"></h2><div id="byK"></div><div id="byPb" hidden><h2 style="margin-top:28px">会場・お店別</h2><div id="byP"></div></div><div id="byMb" hidden><h2 style="margin-top:28px">台別</h2><div id="byM"></div></div></section>
 <section><h2 id="yT"></h2><div id="year"></div></section>
-<section class="bk"><h2>バックアップ</h2><p>記録はこの端末の中だけにあります。機種変更やブラウザのデータ消去で消えてしまうので、ときどき書き出してください。</p><div class="row"><button id="out">書き出す</button><button id="in">取り込む</button><input type="file" id="inF" accept=".json,application/json" hidden></div><p id="bk" role="status"></p></section>
+<section class="bk"><h2>バックアップ</h2><p>記録はこの端末の中だけにあります。機種変更やブラウザのデータ消去で消えてしまうので、ときどき書き出してください。店と台の名前も一緒に入ります。</p><div class="row"><button id="out">書き出す</button><button id="in">取り込む</button><input type="file" id="inF" accept=".json,application/json" hidden></div><p id="bk" role="status"></p></section>
 </div></div>
 <div id="toast" role="status" hidden><span>記録を消しました</span><button id="undo">元に戻す</button></div>
 

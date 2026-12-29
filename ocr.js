@@ -8,7 +8,7 @@ const OCR = (() => {
   const has = (t, a) => a.filter(x => t.includes(x));
 
   // 読み取った文字から、日付・種類・金額を推測する
-  function parse(raw, today, pos = []) {
+  function parse(raw, today, pos = [], venues = {}) {
     const text = raw.normalize('NFKC'), flat = text.replace(/\s/g, '');
     const src = pos.length ? pos : text.split('\n').map(t => ({ t, at: null }));
     const lines = src.filter(l => !/限度|可能|残高|チャージ|精算/.test(l.t.replace(/\s/g, '')));
@@ -52,7 +52,7 @@ const OCR = (() => {
     else if (/競艇|ボートレース|BOATRACE|テレボート|舟券/i.test(flat)) kind = '競艇';
     else if (r.length > j.length || /楽天競馬|SPAT4|オッズパーク/i.test(flat)) kind = 'NAR（地方）';
     else if (j.length) kind = 'JRA（中央）';
-    const place = (kind.startsWith('NAR') ? r : kind.startsWith('JRA') ? j : []).join('・');
+    const place = (kind.startsWith('NAR') ? r : kind.startsWith('JRA') ? j : has(flat, venues[kind] || []).filter(x => x.length > 1).slice(0, 1)).join('・');
     return { date, kind, buy, back, place, found: [...new Set(tb ? [tb, ...(tk ? [tk] : [])] : found)].slice(0, 16) };
   }
 
@@ -96,7 +96,7 @@ const OCR = (() => {
   }
 
   let worker = null, progress = () => {};
-  async function read(file, today, onProgress) {
+  async function read(file, today, onProgress, venues) {
     progress = onProgress;
     if (!worker) {
       worker = (async () => {
@@ -118,7 +118,7 @@ const OCR = (() => {
       for (const q of l.words) for (const ch of q.text.normalize('NFKC') + ' ') { t += ch; for (let i = 0; i < ch.length; i++) at.push(q.bbox); }
       return { t, at };
     });
-    return parse(r.data.text, today, ls);
+    return parse(r.data.text, today, ls, venues);
   }
   return { read, parse };
 })();
