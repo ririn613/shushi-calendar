@@ -105,6 +105,7 @@ label{font-size:14px;font-weight:700;display:block}
 <h3>この内容でいいですか？</h3><p id="pMsg"></p>
 <div class="pic"><img id="pImg" alt="選んだスクショ"></div>
 <div class="two"><label>日付<input id="pDate" type="date"></label><label>種類<select id="pKind"></select></label></div>
+<label id="pPlL">競馬場<select id="pPlace"></select></label>
 <div class="two"><label>使った額（円）<input id="pBuy" inputmode="numeric" placeholder="0"></label><label>戻った額（円）<input id="pBack" inputmode="numeric" placeholder="0"></label></div>
 <div id="pN"><label>画像にあった金額（タップで入ります）</label><div class="nums" id="pNums"></div></div>
 <label>メモ<input id="pMemo" maxlength="200"></label>
@@ -114,6 +115,7 @@ label{font-size:14px;font-weight:700;display:block}
 </form>
 <form id="f" autocomplete="off">
 <fieldset id="kinds" aria-label="種類"></fieldset>
+<label id="plL">競馬場<select id="place"></select></label>
 <div class="two"><label>使った額（円）<input id="buy" inputmode="numeric" placeholder="0"></label><label>戻った額（円）<input id="back" inputmode="numeric" placeholder="0"></label></div>
 <fieldset id="quick" aria-label="使った額に足す"></fieldset>
 <label>メモ（なくても大丈夫です）<input id="memo" maxlength="200" placeholder="レース名、買い目など"></label>
@@ -130,7 +132,9 @@ label{font-size:14px;font-weight:700;display:block}
 .low h2{margin-bottom:10px}
 .bk{grid-column:1/-1}.bk p{margin-bottom:10px;max-width:44em}
 .k{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
-.k b{min-width:6em;text-align:right}
+.k b{min-width:6em;text-align:right;white-space:nowrap}
+@media(max-width:600px){.k{grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center}.k span:nth-child(2){grid-row:2;grid-column:1;font-size:14px;color:var(--sub);padding-left:19px}.k b{grid-column:2;grid-row:1/span 2;min-width:0}
+.cal button{padding-inline:0}.cal b{letter-spacing:-.05em}.nav h1{font-size:clamp(20px,6.4vw,30px);white-space:nowrap}.nav{gap:6px}.nav button{padding:0 11px}}
 #year button{display:grid;grid-template-columns:3em minmax(0,1fr) 7em;gap:8px;align-items:center;width:100%;background:transparent;border:0;border-radius:6px;padding:0 6px;text-align:left}
 #year .cur{background:var(--bg)}
 #year b{text-align:right}
@@ -141,7 +145,7 @@ label{font-size:14px;font-weight:700;display:block}
 #toast button{background:transparent;color:inherit;border-color:currentColor}
 </style>
 <div class="low" id="vSt" hidden><div class="in">
-<section><fieldset id="per" aria-label="集計の期間" style="--c:var(--turf);margin-bottom:20px"><button type="button" data-p="m">月で見る</button><button type="button" data-p="y">年で見る</button><button type="button" data-p="a">全部</button></fieldset><h2 id="kT"></h2><div id="byK"></div></section>
+<section><fieldset id="per" aria-label="集計の期間" style="--c:var(--turf);margin-bottom:20px"><button type="button" data-p="m">月で見る</button><button type="button" data-p="y">年で見る</button><button type="button" data-p="a">全部</button></fieldset><h2 id="kT"></h2><div id="byK"></div><div id="byPb" hidden><h2 style="margin-top:28px">競馬場別</h2><div id="byP"></div></div></section>
 <section><h2 id="yT"></h2><div id="year"></div></section>
 <section class="bk"><h2>バックアップ</h2><p>記録はこの端末の中だけにあります。機種変更やブラウザのデータ消去で消えてしまうので、ときどき書き出してください。</p><div class="row"><button id="out">書き出す</button><button id="in">取り込む</button><input type="file" id="inF" accept=".json,application/json" hidden></div><p id="bk" role="status"></p></section>
 </div></div>

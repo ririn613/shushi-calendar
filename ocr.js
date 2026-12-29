@@ -52,8 +52,8 @@ const OCR = (() => {
     else if (/競艇|ボートレース|BOATRACE|テレボート|舟券/i.test(flat)) kind = '競艇';
     else if (r.length > j.length || /楽天競馬|SPAT4|オッズパーク/i.test(flat)) kind = 'NAR（地方）';
     else if (j.length) kind = 'JRA（中央）';
-    const memo = (kind.startsWith('NAR') ? r : kind.startsWith('JRA') ? j : []).join('・');
-    return { date, kind, buy, back, memo, found: [...new Set(tb ? [tb, ...(tk ? [tk] : [])] : found)].slice(0, 16) };
+    const place = (kind.startsWith('NAR') ? r : kind.startsWith('JRA') ? j : []).join('・');
+    return { date, kind, buy, back, place, found: [...new Set(tb ? [tb, ...(tk ? [tk] : [])] : found)].slice(0, 16) };
   }
 
   const load = src => new Promise((ok, ng) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.append(s); });
