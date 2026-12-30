@@ -48,6 +48,7 @@ const OCR = (() => {
     const j = has(flat, JRA), r = has(flat, NAR);
     let kind = '';
     if (/宝くじ|ロト[67]|ミニロト|ナンバーズ/.test(flat)) kind = '宝くじ';
+    else if (/オートレース|オートレーズ|AutoRace|山陽オート|川口オート|浜松オート|飯塚オート|伊勢崎オート/i.test(flat)) kind = 'オートレース';
     else if (/競輪|KEIRIN|車券/i.test(flat)) kind = '競輪';
     else if (/競艇|ボートレース|BOATRACE|テレボート|舟券/i.test(flat)) kind = '競艇';
     else if (r.length > j.length || /楽天競馬|SPAT4|オッズパーク/i.test(flat)) kind = 'NAR（地方）';

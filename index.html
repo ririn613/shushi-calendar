@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>収支カレンダー</title>
-<meta name="description" content="競馬・競艇・競輪・宝くじ・パチンコ・パチスロの収支をつけるカレンダー。記録はこの端末の中だけに保存されます。">
+<meta name="description" content="競馬・競艇・競輪・オートレース・宝くじ・パチンコ・パチスロの収支をつけるカレンダー。記録はこの端末の中だけに保存されます。">
 <meta name="theme-color" content="#0d5c39">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -48,13 +48,14 @@ body{padding-bottom:var(--tb,62px)}
 .tabs [aria-current]{background:var(--turf);color:#fff}
 .tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a:focus-visible,.tabs button:focus-visible{outline-offset:-4px}
-@media(max-width:820px){body:has(input:not([type=file],[type=checkbox]):focus) .tabs{display:none}}
+@media(max-width:820px){body.ty .tabs{display:none}}
 #note{background:var(--mbg);padding:10px 0}
 </style>
 <header><div class="in">
 <div class="nav"><h1 id="ttl">収支カレンダー</h1><button id="prev" aria-label="前の月">←</button><button id="now">今日</button><button id="next" aria-label="次の月">→</button></div>
 <div class="hd2"><div class="sum"><div>差額<b id="sNet">0円</b></div><div>使った額<b id="sBuy">0円</b></div><div>戻った額<b id="sBack">0円</b></div><div>回収率<b id="sRate">−</b></div></div><button type="button" id="apB"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.1M8.6 13.4l6.8 4.1"/></svg>アプリを共有</button></div>
 </div></header>
+<div id="ios" hidden style="background:var(--soft);border-bottom:1px solid var(--line);padding:12px 0"><div class="in"><b>ホーム画面に置けます（iPhone）</b><p id="iosT" style="font-size:15px;margin:4px 0 8px"></p><div class="row"><a id="iosA" class="go" style="display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;text-decoration:none;font-weight:700">Safariで開く</a><button type="button" id="iosX">閉じる</button></div></div></div>
 <div id="note" role="status" hidden><div class="in" id="noteT"></div></div>
 
 <style>
@@ -116,6 +117,8 @@ label{font-size:14px;font-weight:700;display:block}
 @media(max-width:820px){#vRc{padding-top:12px}}
 #rt{position:fixed;left:16px;right:16px;bottom:calc(var(--tb,62px) + 12px);z-index:6;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 16px;font-weight:700;text-align:center;box-shadow:0 3px 14px #0005}#rt:empty{display:none}
 #sv{border:0;border-radius:10px;padding:14px;width:min(94vw,460px);max-height:94vh;background:var(--bg);color:var(--ink)}#sv::backdrop{background:#000c}#sv h2{margin-bottom:8px}#sv .big{max-height:36vh}#sv .big img{border-radius:6px}
+.wr{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;margin-top:6px}.wr input{min-height:44px}mark.wt{border-color:#9a6b00;color:light-dark(#7a5400,#f5c451)}.cal b.wt{color:light-dark(#7a5400,#f5c451)}#back:disabled{opacity:.45}
+.kj{width:100%;min-height:54px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;white-space:normal;align-items:center}.kj small{display:block;font-size:14px;font-weight:500;color:var(--sub)}.pb{grid-column:1/-1}
 .ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}.ck[hidden]{display:none}.ck input{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--turf)}
 #svW{white-space:pre-line;background:var(--soft);border-radius:8px;padding:12px 14px;margin-bottom:6px}#svW[hidden]{display:none}
 #sv p{font-weight:700;font-size:15px}.sb{display:grid;gap:8px}#svT[hidden],#svG[hidden]{display:none}#sv #svS,#sv #svG,#sv #svL{background:#04a044;border-color:#04a044;color:#fff;font-size:19px;font-weight:900;min-height:50px}#svT{background:#1c57b5}#svL{background:#06803a}#svG,#svL,#svT{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;color:#fff;font-weight:700;text-decoration:none}
@@ -146,7 +149,8 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <div id="pPlaceB"><label id="pPlaceT" for="pPlace">競馬場</label><select id="pPlace"></select></div>
 <div class="two"><label>使った額（円）<input id="pBuy" inputmode="numeric" placeholder="0"></label><label>戻った額（円）<input id="pBack" inputmode="numeric" placeholder="0"></label></div>
 <div id="pN"><label>画像にあった金額（タップで入ります）</label><div class="nums" id="pNums"></div></div>
-<label>メモ<input id="pMemo" maxlength="200"></label>
+<label>メモ<input id="pMemo" maxlength="200" placeholder="重賞の名前など"></label>
+<label class="ck"><input type="checkbox" id="pGr">重賞として記録する</label>
 <p class="net"><span>差額</span><span id="pNet"></span></p>
 <p id="pDup" role="status" hidden></p><p id="pErr" role="alert" hidden></p>
 <label id="keepL" hidden><input type="checkbox" id="keep">スクショも一緒に残す</label>
@@ -157,12 +161,15 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <div id="placeB"><label id="placeT" for="place">競馬場</label><select id="place"></select>
 <div class="row nn" id="placeN" hidden><input id="placeI" maxlength="40" aria-label="競馬場の名前" placeholder="店の名前"><button type="button" id="placeA">登録</button></div>
 <button type="button" class="del" id="placeD" hidden>この名前を一覧から消す</button></div>
+<button type="button" id="kf" style="width:100%;border-color:#a86400" hidden>高知ファイナルとして入れる</button>
 <div id="machineB"><label id="machineT" for="machine">台</label><select id="machine"></select>
 <div class="row nn" id="machineN" hidden><input id="machineI" maxlength="40" aria-label="台の名前" placeholder="台の名前"><button type="button" id="machineA">登録</button></div>
 <button type="button" class="del" id="machineD" hidden>この名前を一覧から消す</button></div>
 <div class="two"><label>使った額（円）<input id="buy" inputmode="numeric" placeholder="0"></label><label>戻った額（円）<input id="back" inputmode="numeric" placeholder="0"></label></div>
 <fieldset id="quick" aria-label="使った額に足す"></fieldset>
 <label>メモ（なくても大丈夫です）<input id="memo" maxlength="200" placeholder="レース名、買い目など"></label>
+<label class="ck" id="grL"><input type="checkbox" id="gr">重賞として記録する</label>
+<label class="ck" id="wtL"><input type="checkbox" id="wt">結果待ち（まだ集計に入れない）</label>
 <p id="err" role="alert" hidden></p>
 <div class="row"><button class="go" id="save">記録する</button><button type="button" id="cancel" hidden>やめる</button></div>
 </form>
@@ -190,7 +197,7 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 #toast button{background:transparent;color:inherit;border-color:currentColor}
 </style>
 <div class="low" id="vSt" hidden><div class="in">
-<section><fieldset id="per" aria-label="集計の期間" style="--c:var(--turf);margin-bottom:20px"><button type="button" data-p="m">月で見る</button><button type="button" data-p="y">年で見る</button><button type="button" data-p="a">全部</button></fieldset><fieldset id="flt" aria-label="見る種類" style="margin-bottom:20px"></fieldset><h2 id="kT"></h2><div id="byK"></div><div id="byPb" hidden><h2 style="margin-top:28px">会場・お店別</h2><div id="byP"></div></div><div id="byMb" hidden><h2 style="margin-top:28px">台別</h2><div id="byM"></div></div></section>
+<section><fieldset id="per" aria-label="集計の期間" style="--c:var(--turf);margin-bottom:20px"><button type="button" data-p="m">月で見る</button><button type="button" data-p="y">年で見る</button><button type="button" data-p="a">全部</button></fieldset><fieldset id="flt" aria-label="見る種類" style="margin-bottom:20px"></fieldset><div id="byGb" hidden><h2 style="margin-top:0">重賞ごとの結果</h2><div id="byG" style="margin-bottom:28px"></div></div><h2 id="kT"></h2><div id="byK"></div><div id="byWb" hidden><h2 style="margin-top:28px">結果待ち</h2><p style="font-size:14px;color:var(--sub)">上の集計には入っていません。押すと、その日に移って結果を入れられます。</p><div id="byW"></div></div><div id="byPb" hidden><h2 style="margin-top:28px">会場・お店別</h2><div id="byP"></div></div><div id="byMb" hidden><h2 style="margin-top:28px">台別</h2><div id="byM"></div></div></section>
 <section><h2 id="yT"></h2><div id="year"></div></section>
 <section class="bk"><h2>データの保存と機種変更</h2><p>記録はこの端末の中だけにあります。ブラウザのデータを消すと記録も消えるので、ときどき書き出してください。</p><div class="row"><button id="out">書き出す</button><button id="in">取り込む</button><input type="file" id="inF" hidden></div><p id="bk" role="status"></p>
 <h3>機種変更のしかた</h3><ol><li>前のスマホで「書き出す」を押します。「shushi-日付.json」というファイルが保存されます。</li><li>そのファイルを、メールやGoogleドライブなどで新しいスマホに送ります。</li><li>新しいスマホでこのページを開き、「取り込む」を押して、そのファイルを選びます。</li></ol><p>記録、店と台の名前、残したスクショが元どおりになります。戻ったことを確かめるまで、前のスマホのデータは消さないでください。</p></section>
