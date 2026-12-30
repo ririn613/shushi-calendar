@@ -37,9 +37,10 @@ const TICKET = (() => {
       num(2); num(local ? 4 : 2);
       const r = num(2), way = num(1);
       i = local ? 50 : 42;
+      const i0 = i;
       const place = code <= 10 ? JRA[code] : NAR[code], year = local ? (y <= 18 ? 2018 + y : 1988 + y) : 2000 + y;
       if (!place || r < 1 || r > 12) return null;
-      const bets = [];
+      const bets = [], ty = {}, add = (b, v) => { const t = BET[b]; ty[t] = [(ty[t]?.[0] || 0) + v, 0]; };
       let total = 0;
       if (way === 0 || way === 5) {
         for (let k = 0; k < 40; k++) {
@@ -56,6 +57,7 @@ const TICKET = (() => {
           } else if (b < 3 || b === 6) both = num(2) === 1 && b === 6;
           const yen = num(5) * 100;
           total += yen * (both ? 2 : 1);
+          add(b, yen * (both ? 2 : 1));
           bets.push(BET[b] + ' ' + no.join('-') + (both ? ' ウラ' : ''));
         }
       } else if (way === 1) {
@@ -92,8 +94,9 @@ const TICKET = (() => {
         total = yen * c;
         bets.push(BET[b] + ' クイックピック' + c + '点');
       } else return null;
+      if (way && way !== 5) add(+s[i0], total);
       if (!(total > 0) || total > 1e8 || bets.some(b => /undefined|NaN/.test(b))) return null;
-      return { kind: code <= 10 ? 'JRA（中央）' : 'NAR（地方）', place, r, year, total, bets };
+      return { kind: code <= 10 ? 'JRA（中央）' : 'NAR（地方）', place, r, year, total, bets, ty };
     } catch { return null; }
   }
 

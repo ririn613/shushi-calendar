@@ -53,7 +53,7 @@ body{padding-bottom:var(--tb,62px)}
 </style>
 <header><div class="in">
 <div class="nav"><h1 id="ttl">収支カレンダー</h1><button id="prev" aria-label="前の月">←</button><button id="now">今日</button><button id="next" aria-label="次の月">→</button></div>
-<div class="hd2"><div class="sum"><div>差額<b id="sNet">0円</b></div><div>使った額<b id="sBuy">0円</b></div><div>戻った額<b id="sBack">0円</b></div><div>回収率<b id="sRate">−</b></div></div><div class="hb"><button type="button" id="apB"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.1M8.6 13.4l6.8 4.1"/></svg>アプリを共有</button><a href="#settings" id="setB" aria-label="設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.21 5.34L10.33 2.55L13.67 2.55L13.79 5.34L15.45 6.02L17.51 4.14L19.86 6.49L17.98 8.55L18.66 10.21L21.45 10.33L21.45 13.67L18.66 13.79L17.98 15.45L19.86 17.51L17.51 19.86L15.45 17.98L13.79 18.66L13.67 21.45L10.33 21.45L10.21 18.66L8.55 17.98L6.49 19.86L4.14 17.51L6.02 15.45L5.34 13.79L2.55 13.67L2.55 10.33L5.34 10.21L6.02 8.55L4.14 6.49L6.49 4.14L8.55 6.02z"/><circle cx="12" cy="12" r="3"/></svg></a></div></div>
+<div class="hd2"><div class="sum"><div>差額<b id="sNet">0円</b></div><div>使った額<b id="sBuy">0円</b></div><div>戻った額<b id="sBack">0円</b></div><div>回収率<b id="sRate">−</b></div></div><div class="hb"><a href="#settings" id="setB" aria-label="設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.21 5.34L10.33 2.55L13.67 2.55L13.79 5.34L15.45 6.02L17.51 4.14L19.86 6.49L17.98 8.55L18.66 10.21L21.45 10.33L21.45 13.67L18.66 13.79L17.98 15.45L19.86 17.51L17.51 19.86L15.45 17.98L13.79 18.66L13.67 21.45L10.33 21.45L10.21 18.66L8.55 17.98L6.49 19.86L4.14 17.51L6.02 15.45L5.34 13.79L2.55 13.67L2.55 10.33L5.34 10.21L6.02 8.55L4.14 6.49L6.49 4.14L8.55 6.02z"/><circle cx="12" cy="12" r="3"/></svg></a></div></div>
 </div></header>
 <div id="ios" hidden style="background:var(--soft);border-bottom:1px solid var(--line);padding:12px 0"><div class="in"><b>ホーム画面に置けます（iPhone）</b><p id="iosT" style="font-size:15px;margin:4px 0 8px"></p><div class="row"><a id="iosA" class="go" style="display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;text-decoration:none;font-weight:700">Safariで開く</a><button type="button" id="iosX">閉じる</button></div></div></div>
 <div id="note" role="status" hidden><div class="in" id="noteT"></div></div>
@@ -72,11 +72,11 @@ body{padding-bottom:var(--tb,62px)}
 .cal b{font-size:clamp(13px,2.1vw,17px);font-weight:900;text-align:right;white-space:nowrap}
 #dayT{margin-bottom:14px;background:var(--soft);color:var(--ink);border:3px solid var(--turf);border-radius:10px;padding:9px 8px;text-align:center;font-size:clamp(20px,6.1vw,24px);line-height:1.3}#dayT span{white-space:nowrap}
 #dayL{margin-bottom:22px;scroll-margin-top:14px}#dayLT{padding-bottom:5px;border-bottom:3px solid var(--turf)}#list{list-style:none;margin:0;padding:0}
-#list li{border-bottom:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
-#list small{font-size:14px;color:var(--sub);overflow-wrap:anywhere}
+#list li{border-bottom:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+#list small{grid-column:1/-1;font-size:17px;line-height:1.55;color:var(--sub);overflow-wrap:anywhere}#list small::first-line{font-size:19px;font-weight:700;color:var(--ink)}#list li>.dot{font-size:19px;font-weight:700}#list li>b{font-size:22px;white-space:nowrap}
 #list .bt{display:flex;gap:6px;justify-content:flex-end;align-items:flex-start}
 @media(max-width:820px){.main{padding-top:0}#cs{height:calc(100svh - var(--hh,170px));min-height:400px;padding:12px 0;display:flex;flex-direction:column}#cs .cal{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}#cs .cal button{min-height:0;height:100%}#dayT{scroll-margin-top:14px}}
-#list .bt button{font-size:14px;padding:0 10px}
+#list .bt{flex-wrap:wrap}#list .bt button{font-size:16px;padding:0 12px}
 form{display:grid;gap:12px}
 fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 fieldset button[aria-pressed=true]{background:var(--c);color:#fff;border-color:var(--c)}
@@ -219,13 +219,13 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <h2 style="margin-top:28px">画面の色</h2><div id="seC" role="group" aria-label="画面の色"></div>
 <h2>明るさ</h2><div id="seM" role="group" aria-label="明るさ"></div>
 <p id="seE" role="status" style="font-size:14px;color:var(--sub);margin-bottom:12px"></p>
+<h2>アプリを共有</h2><p style="font-size:14px;color:var(--sub);margin-bottom:8px">人に教えるときに使います。あなたの記録は相手に見えません。</p><button type="button" id="apB"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.1M8.6 13.4l6.8 4.1"/></svg>LINEやQRコードで送る</button>
 <div class="row"><a href="#calendar" class="go" style="display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:8px;text-decoration:none;font-weight:700;background:var(--turf);color:#fff">カレンダーに戻る</a><button type="button" id="seR">最初に戻す</button></div></div></div>
 <div class="low" id="vSh" hidden><div class="in" style="display:block"><section id="alb" style="grid-column:1/-1" hidden><style>#albL{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}#albL>p{grid-column:1/-1}#albL .pic1{width:100%;height:auto;aspect-ratio:3/4}.jp{width:100%;margin-top:6px;padding:0 6px}#albL>div{display:flex;flex-direction:column}#albL .jp{margin-top:auto}#albL small{margin-bottom:6px}#albL b{display:block;font-size:18px}#albL small{font-size:14px;color:var(--sub)}</style><h2>残したスクショ</h2><div id="albL"></div></section>
 </div></div>
 <style>
 .hd2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}.hd2 .sum{flex:1 1 auto}
-#apB{display:flex;align-items:center;gap:6px;min-height:44px;margin-top:6px;padding:0 12px;background:transparent;border-color:#ffffff66;color:#fff;font-size:15px}#apB svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-@media(max-width:380px){#apB{padding:0 7px;font-size:14px;gap:4px}#setB{width:40px}.hb{gap:5px}.hd2{gap:0 8px}body:not(.st) .sum div{gap:8px}}
+#apB{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-bottom:28px;padding:0 10px;font-size:16px}#apB svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #ap{border:0;border-radius:10px;padding:16px;width:min(94vw,400px);max-height:94vh;background:var(--bg);color:var(--ink)}#ap::backdrop{background:#000c}#ap p{font-size:15px;margin:6px 0 12px}
 #ap svg{display:block;width:min(100%,230px);margin:0 auto;border-radius:8px}#ap figure{margin:0 0 14px;text-align:center;font-size:15px;font-weight:700}#ap figcaption{margin-top:6px}
 #ap a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:8px;color:#fff;font-size:19px;font-weight:900;text-decoration:none}#apL{background:#04a044}#ap #apT{background:#1c57b5;font-size:17px}
@@ -246,5 +246,6 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <script src="share.js"></script>
 <script src="split.js"></script>
 <script src="set.js"></script>
+<script src="stats.js"></script>
 </body>
 </html>
