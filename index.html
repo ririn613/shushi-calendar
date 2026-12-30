@@ -146,8 +146,8 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <div id="dayR" hidden><p>この日の重賞・大きなレース（タップで入力欄に入ります）</p><div id="dayRL"></div></div>
 <ul id="list"></ul>
 <div id="ent" data-m="hand">
-<fieldset id="md" aria-label="入力のしかた"><button type="button" data-m="shot" aria-pressed="false">スクショ</button><button type="button" data-m="hand" aria-pressed="true">手入力</button></fieldset>
-<div id="shotbox"><button type="button" id="shot">スクショを選ぶ</button><input type="file" id="file" accept="image/*" multiple hidden><p>投票履歴などのスクショから、日付と金額を読み取ります。長い一覧は、続きのスクショもまとめて選んでください。記録する前に確認できます。</p></div>
+<fieldset id="md" aria-label="入力のしかた"><button type="button" data-m="shot" aria-pressed="false">スクショ・画像</button><button type="button" data-m="hand" aria-pressed="true">手入力</button></fieldset>
+<div id="shotbox"><button type="button" id="shot">画像を選ぶ</button><input type="file" id="file" accept="image/*" multiple hidden><p>投票履歴などのスクショから、日付と金額を読み取ります。長い一覧は、続きのスクショもまとめて選んでください。記録する前に確認できます。</p></div>
 <p id="sm" role="status" hidden></p>
 <form id="pend" autocomplete="off" hidden>
 <h3>この内容でいいですか？</h3><p id="pMsg"></p>
@@ -160,11 +160,11 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <label class="ck"><input type="checkbox" id="pGr">重賞として記録する</label>
 <p class="net"><span>差額</span><span id="pNet"></span></p>
 <p id="pDup" role="status" hidden></p><p id="pErr" role="alert" hidden></p>
-<label id="keepL" hidden><input type="checkbox" id="keep">スクショも一緒に残す</label>
+<label id="keepL" hidden><input type="checkbox" id="keep">画像も一緒に残す</label>
 <div class="row"><button class="go">はい、記録する</button><button type="button" id="pNo">やめる</button></div>
 </form>
 <div id="pm" hidden><h3>この内容でいいですか？</h3><p id="pmT">会場ごとに分けました。</p><ul id="pl"></ul>
-<label id="keepM"><input type="checkbox" id="keep2" checked>スクショも一緒に残す</label>
+<label id="keepM"><input type="checkbox" id="keep2" checked>画像も一緒に残す</label>
 <p id="pmE" role="alert" hidden></p><div class="row"><button type="button" class="go" id="pmY">この内容で記録する</button><button type="button" id="pmN">やめる</button></div></div>
 <form id="f" autocomplete="off">
 <fieldset id="kinds" aria-label="種類"></fieldset>
