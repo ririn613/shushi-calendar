@@ -34,7 +34,7 @@ header{background:var(--turf);color:#fff;padding:16px 0 20px}
 .nav h1{flex:1;font-size:clamp(26px,5vw,36px);font-weight:900;line-height:1.05}
 .nav button{background:transparent;border-color:#ffffff66;color:#fff}
 .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
-.sum div{font-size:14px;color:#d7eadf}
+.sum div{font-size:14px;color:#ffffffd9}
 .sum b{display:block;font-size:clamp(17px,4.2vw,28px);line-height:1.2;font-weight:900;color:#fff;white-space:nowrap}
 .sum b.m{color:#ffc2b5}
 @media(max-width:520px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.sum b{font-size:24px}}
@@ -53,7 +53,7 @@ body{padding-bottom:var(--tb,62px)}
 </style>
 <header><div class="in">
 <div class="nav"><h1 id="ttl">収支カレンダー</h1><button id="prev" aria-label="前の月">←</button><button id="now">今日</button><button id="next" aria-label="次の月">→</button></div>
-<div class="hd2"><div class="sum"><div>差額<b id="sNet">0円</b></div><div>使った額<b id="sBuy">0円</b></div><div>戻った額<b id="sBack">0円</b></div><div>回収率<b id="sRate">−</b></div></div><button type="button" id="apB"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.1M8.6 13.4l6.8 4.1"/></svg>アプリを共有</button></div>
+<div class="hd2"><div class="sum"><div>差額<b id="sNet">0円</b></div><div>使った額<b id="sBuy">0円</b></div><div>戻った額<b id="sBack">0円</b></div><div>回収率<b id="sRate">−</b></div></div><div class="hb"><button type="button" id="apB"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.1M8.6 13.4l6.8 4.1"/></svg>アプリを共有</button><a href="#settings" id="setB" aria-label="設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/></svg></a></div></div>
 </div></header>
 <div id="ios" hidden style="background:var(--soft);border-bottom:1px solid var(--line);padding:12px 0"><div class="in"><b>ホーム画面に置けます（iPhone）</b><p id="iosT" style="font-size:15px;margin:4px 0 8px"></p><div class="row"><a id="iosA" class="go" style="display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;text-decoration:none;font-weight:700">Safariで開く</a><button type="button" id="iosX">閉じる</button></div></div></div>
 <div id="note" role="status" hidden><div class="in" id="noteT"></div></div>
@@ -118,7 +118,12 @@ label{font-size:14px;font-weight:700;display:block}
 #rt{position:fixed;left:16px;right:16px;bottom:calc(var(--tb,62px) + 12px);z-index:6;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 16px;font-weight:700;text-align:center;box-shadow:0 3px 14px #0005}#rt:empty{display:none}
 #sv{border:0;border-radius:10px;padding:14px;width:min(94vw,460px);max-height:94vh;background:var(--bg);color:var(--ink)}#sv::backdrop{background:#000c}#sv h2{margin-bottom:8px}#sv .big{max-height:36vh}#sv .big img{border-radius:6px}
 .wr{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;margin-top:6px}.wr input{min-height:44px}mark.wt{border-color:#9a6b00;color:light-dark(#7a5400,#f5c451)}.cal b.wt{color:light-dark(#7a5400,#f5c451)}#back:disabled{opacity:.45}
-#rs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px}#rs button{padding:0 4px;min-width:0}#rs select{grid-column:1/-1;width:100%}
+#rs{display:grid!important;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))!important;gap:6px}#rs button{padding:0 4px;min-width:0}#rs select{grid-column:1/-1;width:100%}
+:root[data-c=blue]{--turf:light-dark(#164a94,#143c78);--soft:light-dark(#eff4fb,#121a27);--bg:light-dark(#fff,#0b1018)}:root[data-c=navy]{--turf:light-dark(#1d2b53,#26335f);--soft:light-dark(#f1f3f8,#151a28);--bg:light-dark(#fff,#0c0f18)}:root[data-c=wine]{--turf:light-dark(#8a1c2b,#6d1a26);--soft:light-dark(#faf1f2,#231417);--bg:light-dark(#fff,#150c0e)}:root[data-c=purple]{--turf:light-dark(#55308d,#452a72);--soft:light-dark(#f5f1fa,#1c1527);--bg:light-dark(#fff,#110d18)}:root[data-c=pink]{--turf:light-dark(#a8326a,#80305a);--soft:light-dark(#fcf1f6,#251520);--bg:light-dark(#fff,#170d13)}:root[data-c=brown]{--turf:light-dark(#6b4420,#543719);--soft:light-dark(#f8f4ef,#221a13);--bg:light-dark(#fff,#15100b)}:root[data-c=black]{--turf:light-dark(#22272b,#343b41);--soft:light-dark(#f3f4f5,#1b1e21);--bg:light-dark(#fff,#0e1012)}:root[data-m=light]{color-scheme:light}:root[data-m=dark]{color-scheme:dark}
+.hb{display:flex;gap:6px}#setB{display:flex;align-items:center;justify-content:center;width:44px;min-height:44px;margin-top:6px;border:1px solid #ffffff66;border-radius:8px;color:#fff}#setB svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.st .hb{display:none}
+#seK{list-style:none;margin:10px 0 12px;padding:0}#seK li{display:grid;grid-template-columns:minmax(0,1fr) auto 48px 48px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}#seK li.off .dot{opacity:.45}#seK .ck{margin:0;padding:0 6px;font-size:15px}#seK button{padding:0;font-size:18px}
+#seC{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 28px}#seC button{display:grid;justify-items:center;gap:4px;padding:8px 2px;font-size:14px}#seC i{width:34px;height:34px;border-radius:50%;background:var(--x)}#seC [aria-pressed=true]{outline:3px solid var(--turf);outline-offset:-1px}
+#seM{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 28px}#seM [aria-pressed=true]{background:var(--turf);color:#fff}
 .kj{width:100%;min-height:54px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;white-space:normal;align-items:center}.kj small{display:block;font-size:14px;font-weight:500;color:var(--sub)}.pb{grid-column:1/-1}
 .ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}.ck[hidden]{display:none}.ck input{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--turf)}
 #svW{white-space:pre-line;background:var(--soft);border-radius:8px;padding:12px 14px;margin-bottom:6px}#svW[hidden]{display:none}
@@ -208,12 +213,17 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <h3>機種変更のしかた</h3><ol><li>前のスマホで「書き出す」を押します。「shushi-日付.json」というファイルが保存されます。</li><li>そのファイルを、メールやGoogleドライブなどで新しいスマホに送ります。</li><li>新しいスマホでこのページを開き、「取り込む」を押して、そのファイルを選びます。</li></ol><p>記録、店と台の名前、残したスクショが元どおりになります。戻ったことを確かめるまで、前のスマホのデータは消さないでください。</p></section>
 </div></div>
 <div class="low" id="vRc" hidden><div class="in" style="display:block"><h2 style="font-size:26px">2027年の重賞</h2><div id="rbar"><div id="rs" role="group" aria-label="競技" style="--c:var(--turf)"><button type="button" data-s="競馬">競馬</button><button type="button" data-s="競艇">競艇</button><button type="button" data-s="競輪">競輪</button><button type="button" data-s="オートレース">オート</button><select id="rf" aria-label="しぼり込み"></select></div><div id="rm" role="group" aria-label="月へ移動"></div></div><div id="rl"></div><p class="src">2027年の日程で、2026年12月時点の情報です。競馬はJRA公式の重賞一覧と地方競馬ダート主要競走一覧、競艇は日本モーターボート競走会の発表（SGとプレミアムG1）、競輪はJKAの発表をまとめた一覧、オートレースはJKAの発表（SGと特別G1）をもとにしています。根岸S、オーシャンS、キーンランドC、みやこS、武蔵野SはGⅡ、キャピタルSはGⅢへの昇格を申請中です。競艇の周年記念などのG1とG2は入っていません。競輪の「記念競輪」は正式な名前がまだ出ていないものです。日程は変わることがあるので、買う前に主催者の発表をご確認ください。</p></div></div>
+<div class="low" id="vSe" hidden><div class="in" style="display:block"><h2 style="font-size:26px;margin-bottom:18px">設定</h2>
+<h2>種類の並び順と表示</h2><p style="font-size:14px;color:var(--sub)">チェックを外すと、入力と重賞日程に出なくなります。前の記録は消えず、合計にも入ったままです。</p><ul id="seK"></ul>
+<h2 style="margin-top:28px">画面の色</h2><div id="seC" role="group" aria-label="画面の色"></div>
+<h2>明るさ</h2><div id="seM" role="group" aria-label="明るさ"></div>
+<p id="seE" role="status" style="font-size:14px;color:var(--sub);margin-bottom:12px"></p>
+<div class="row"><a href="#calendar" class="go" style="display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:8px;text-decoration:none;font-weight:700;background:var(--turf);color:#fff">カレンダーに戻る</a><button type="button" id="seR">最初に戻す</button></div></div></div>
 <div class="low" id="vSh" hidden><div class="in" style="display:block"><section id="alb" style="grid-column:1/-1" hidden><style>#albL{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}#albL>p{grid-column:1/-1}#albL .pic1{width:100%;height:auto;aspect-ratio:3/4}.jp{width:100%;margin-top:6px;padding:0 6px}#albL>div{display:flex;flex-direction:column}#albL .jp{margin-top:auto}#albL small{margin-bottom:6px}#albL b{display:block;font-size:18px}#albL small{font-size:14px;color:var(--sub)}</style><h2>残したスクショ</h2><div id="albL"></div></section>
 </div></div>
 <style>
 .hd2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}.hd2 .sum{flex:1 1 auto}
 #apB{display:flex;align-items:center;gap:6px;min-height:44px;margin-top:6px;padding:0 12px;background:transparent;border-color:#ffffff66;color:#fff;font-size:15px}#apB svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-.st #apB{display:none}
 #ap{border:0;border-radius:10px;padding:16px;width:min(94vw,400px);max-height:94vh;background:var(--bg);color:var(--ink)}#ap::backdrop{background:#000c}#ap p{font-size:15px;margin:6px 0 12px}
 #ap svg{display:block;width:min(100%,230px);margin:0 auto;border-radius:8px}#ap figure{margin:0 0 14px;text-align:center;font-size:15px;font-weight:700}#ap figcaption{margin-top:6px}
 #ap a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:8px;color:#fff;font-size:19px;font-weight:900;text-decoration:none}#apL{background:#04a044}#ap #apT{background:#1c57b5;font-size:17px}
@@ -232,5 +242,6 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <script src="race.js"></script>
 <script src="share.js"></script>
 <script src="split.js"></script>
+<script src="set.js"></script>
 </body>
 </html>

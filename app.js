@@ -1,6 +1,12 @@
 {
-const $=i=>document.getElementById(i),KINDS=['JRA（中央）','NAR（地方）','競艇','競輪','オートレース','パチンコ','パチスロ','その他','宝くじ'],KEY='shushi-calendar-v1';
-const COL=['#2563c9','#a86400','#0e8599','#7c4ddb','#64740a','#d4570a','#8c5a6e','#6b7670','#c93683'],c=k=>`style="--c:${COL[KINDS.indexOf(k)]||'#6b7670'}"`;
+const $=i=>document.getElementById(i),KINDS=['JRA（中央）','NAR（地方）','競艇','競輪','オートレース','パチンコ','パチスロ','宝くじ','その他'],KEY='shushi-calendar-v1';
+const COL=['#2563c9','#a86400','#0e8599','#7c4ddb','#64740a','#d4570a','#8c5a6e','#c93683','#6b7670'],c=k=>`style="--c:${COL[KINDS.indexOf(k)]||'#6b7670'}"`;
+// 種類の並び順と表示、画面の色。設定ページで変える
+const KS={order:[...KINDS],hide:[],color:'',mode:''},SKEY='shushi-set-v1',setKS=o=>{const f=a=>[...new Set((Array.isArray(a)?a:[]).filter(k=>KINDS.includes(k)))],w=v=>/^[a-z]{0,10}$/.test(v||'')?v||'':'';
+ const a=f(o?.order);KS.order=a.length?[...a,...KINDS.filter(k=>!a.includes(k))]:[...KINDS];KS.hide=f(o?.hide);if(KS.hide.length>=KINDS.length)KS.hide=[];KS.color=w(o?.color);KS.mode=w(o?.mode);
+ const d=document.documentElement;KS.color?d.dataset.c=KS.color:delete d.dataset.c;KS.mode?d.dataset.m=KS.mode:delete d.dataset.m};
+try{setKS(JSON.parse(localStorage.getItem(SKEY)))}catch{}
+const first=()=>KS.order.find(k=>!KS.hide.includes(k)),hideKind=()=>{if(!edit&&KS.hide.includes(kind)){kind=first();kinds()}};
 const PL={[KINDS[0]]:['中山','東京','阪神','京都','中京','新潟','福島','小倉','札幌','函館'],[KINDS[1]]:['大井','川崎','船橋','浦和','門別','帯広','盛岡','水沢','金沢','笠松','名古屋','園田','姫路','高知','佐賀'],競艇:['桐生','戸田','江戸川','平和島','多摩川','浜名湖','蒲郡','常滑','津','三国','びわこ','住之江','尼崎','鳴門','丸亀','児島','宮島','徳山','下関','若松','芦屋','福岡','唐津','大村'],競輪:['函館','青森','いわき平','弥彦','前橋','取手','宇都宮','大宮','西武園','京王閣','立川','松戸','千葉','川崎','平塚','小田原','伊東','静岡','名古屋','岐阜','大垣','豊橋','富山','松阪','四日市','福井','奈良','向日町','和歌山','岸和田','玉野','広島','防府','高松','小松島','高知','松山','小倉','久留米','武雄','佐世保','別府','熊本'],オートレース:['川口','伊勢崎','浜松','飯塚','山陽']};
 const esc=s=>String(s).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';');
 const yen=v=>v.toLocaleString('ja-JP')+'円',sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('ja-JP');
@@ -21,7 +27,7 @@ function load(){try{const t=localStorage.getItem(KEY);all=t?parse(t):[];broken=f
 function change(f){load();if(broken)return false;const next=f(all);
  try{localStorage.setItem(KEY,JSON.stringify({v:1,entries:next}));all=next;return true}catch{note('この端末に保存できませんでした。空き容量か、プライベートモードになっていないかをご確認ください。');return false}}
 const put=r=>change(a=>[...a.filter(x=>x.id!==r.id),r]);
-let sel=today(),Y=+sel.slice(0,4),M=+sel.slice(5,7),kind=KINDS[0],edit=null,gone=null,tt=0,per='m';
+let sel=today(),Y=+sel.slice(0,4),M=+sel.slice(5,7),kind=first(),edit=null,gone=null,tt=0,per='m';
 const tot=a=>{const b=a.reduce((s,r)=>s+r.buy,0),k=a.reduce((s,r)=>s+r.back,0);return{b,k,n:k-b}};
 // 会場・店・台の選択肢。店と台は手で入れた名前を覚えておいて選べるようにする
 const NKEY='shushi-names-v1',SLOT=['パチンコ','パチスロ'],NEW='__new';
@@ -44,11 +50,11 @@ for(const id of['place','machine']){
  $(id+'D').onclick=()=>{const v=$(id).value,k=slot(id,kind);readNames();names[k]=names[k].filter(x=>x!==v);saveNames();fill(id,kind,'')};
 }
 const places=(p,m)=>{fill('place',kind,p);fill('machine',kind,m)};
-const kinds=()=>{const keep=i=>{const v=$(i).value;return opts(i,kind)?.includes(v)?v:''};places(keep('place'),keep('machine'));$('grL').hidden=KINDS.indexOf(kind)>4;$('wtL').hidden=!lot(kind);if(!lot(kind))waiting(false);$('kinds').innerHTML=KINDS.map(k=>`<button type="button" class="dot" ${c(k)} data-k="${k}" aria-pressed="${k===kind}">${k}</button>`).join('')};
+const kinds=()=>{const keep=i=>{const v=$(i).value;return opts(i,kind)?.includes(v)?v:''};places(keep('place'),keep('machine'));$('grL').hidden=KINDS.indexOf(kind)>4;$('wtL').hidden=!lot(kind);if(!lot(kind))waiting(false);$('kinds').innerHTML=KS.order.filter(k=>k===kind||!KS.hide.includes(k)).map(k=>`<button type="button" class="dot" ${c(k)} data-k="${k}" aria-pressed="${k===kind}">${k}</button>`).join('')};
 const st=()=>document.body.classList.contains('st'),yr=()=>per==='y'&&st(),every=()=>per==='a'&&st()||document.body.classList.contains('sh');
 // 統計で見る種類。「競馬」はJRAとNARの両方
 let flt='';const hit=r=>!flt||flt==='重賞'&&r.grade||r.kind===flt||flt==='競馬'&&KINDS.indexOf(r.kind)<2;
-const chips=a=>{const h=KINDS.filter(k=>k===flt||a.some(r=>r.kind===k)),l=[['','すべて'],...(flt==='競馬'||h.some(k=>KINDS.indexOf(k)<2)?[['競馬','競馬']]:[]),...(flt==='重賞'||a.some(r=>r.grade)?[['重賞','重賞だけ']]:[]),...h.map(k=>[k,k])];
+const chips=a=>{const h=KS.order.filter(k=>k===flt||a.some(r=>r.kind===k)),l=[['','すべて'],...(flt==='競馬'||h.some(k=>KINDS.indexOf(k)<2)?[['競馬','競馬']]:[]),...(flt==='重賞'||a.some(r=>r.grade)?[['重賞','重賞だけ']]:[]),...h.map(k=>[k,k])];
  $('flt').innerHTML=l.map(([v,t])=>`<button type="button" ${KINDS.includes(v)?'class="dot" '+c(v):'style="--c:var(--turf)"'} data-f="${v}" aria-pressed="${v===flt}">${t}</button>`).join('')};
 function draw(){show();window.photo?.hydrate();window.race?.draw(Y,M,sel)}
 function show(){
@@ -68,7 +74,7 @@ function show(){
  $('dayT').textContent=`${p[1]}月${p[2]}日（${'日月火水木金土'[new Date(p[0],p[1]-1,p[2]).getDay()]}）`;
  $('list').innerHTML=day.map(r=>`<li><span class="dot" ${c(r.kind)}>${esc([r.kind,r.place,r.machine].filter(Boolean).join(' '))}${r.grade?`<mark>${window.race?.grade(r)||'重賞'}</mark>`:''}${r.wait?'<mark class="wt">結果待ち</mark>':window.share?.badge(r)||''}</span><b class="${cls(r.back-r.buy)}">${r.wait?'':sg(r.back-r.buy)+'円'}</b><small>${r.wait?yen(r.buy)+' 購入':yen(r.buy)+' → '+yen(r.back)}${r.memo?'<br>'+esc(r.memo):''}</small>${window.photo?.thumbs(r)||''}${r.wait?`<span class="wr"><input inputmode="numeric" data-v="1" aria-label="戻った額（円）" placeholder="戻った額"><button type="button" class="go" data-w="${esc(r.id)}">当たり</button><button type="button" data-w="${esc(r.id)}" data-l="1">はずれ</button></span>`:''}<span class="bt"><button data-e="${esc(r.id)}">直す</button><button data-x="${esc(r.id)}">消す</button>${window.photo?.btn(r)||''}${r.wait?'':window.share?.btn(r)||''}</span></li>`).join('');
  $('save').textContent=edit?'直した内容で保存する':'記録する';$('cancel').hidden=!edit;
- $('byK').innerHTML=[...new Set(base.map(r=>r.kind))].map(k=>[k,tot(base.filter(r=>r.kind===k))]).map(([k,v])=>`<div class="k"><span class="dot" ${c(k)}>${esc(k)}</span><span>${v.b?'回収率 '+Math.round(v.k/v.b*100)+'%':''}</span><b class="${cls(v.n)}">${sg(v.n)}円</b></div>`).join('')||'<p>記録はまだありません。</p>';
+ $('byK').innerHTML=[...new Set(base.map(r=>r.kind))].sort((a,b)=>KS.order.indexOf(a)-KS.order.indexOf(b)).map(k=>[k,tot(base.filter(r=>r.kind===k))]).map(([k,v])=>`<div class="k"><span class="dot" ${c(k)}>${esc(k)}</span><span>${v.b?'回収率 '+Math.round(v.k/v.b*100)+'%':''}</span><b class="${cls(v.n)}">${sg(v.n)}円</b></div>`).join('')||'<p>記録はまだありません。</p>';
  window.photo?.album(base);
  $('byWb').hidden=!wl.length;$('byW').innerHTML=wl.sort((a,b)=>a.date<b.date?-1:1).map(r=>`<button type="button" class="k kj" data-jump="${esc(r.id)}"><span class="dot" ${c(r.kind)}>${esc(r.memo||r.kind)}<small>${r.date.slice(5).replace(/^0/,'').replace(/-0?/,'/')} ${esc(r.place)}</small></span><b>${yen(r.buy)}</b></button>`).join('');
  const gs=base.filter(r=>r.grade).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.at-a.at);$('byGb').hidden=!gs.length;
@@ -82,7 +88,7 @@ function show(){
 }
 // 結果待ち：当たりはずれが決まるまで集計に入れない。パチンコなど、その場で結果が出るものには出さない
 const lot=k=>KINDS.indexOf(k)<5||k==='宝くじ',waiting=v=>{$('wt').checked=v;$('back').disabled=v;if(v)$('back').value=''};
-const clear=()=>{edit=null;places();$('buy').value=$('back').value=$('memo').value='';$('gr').checked=false;waiting(false);$('err').hidden=true};
+const clear=()=>{edit=null;places();$('buy').value=$('back').value=$('memo').value='';$('gr').checked=false;waiting(false);$('err').hidden=true;hideKind()};
 function go(d){if(edit)clear();sel=d;Y=+d.slice(0,4);M=+d.slice(5,7);draw()}
 const move=n=>{const d=new Date(Y,M-1+n,1),y=d.getFullYear(),m=d.getMonth()+1,t=today();go(t.startsWith(y+'-'+pad(m))?t:key(y,m,1))};
 const fail=(t,i='err')=>{$(i).textContent=t;$(i).hidden=!t};
@@ -120,7 +126,7 @@ $('f').onsubmit=e=>{e.preventDefault();const buy=num($('buy').value),back=num($(
 // スクショ：読み取り → 「この内容でいいですか？」 → 記録
 let queue=[],busy=false,shot='',cur=null,saving=false,into='pBuy';
 const msg=t=>{$('sm').hidden=!t;$('sm').textContent=t||''};
-$('pKind').innerHTML=KINDS.map(k=>`<option>${k}</option>`).join('');
+$('pKind').innerHTML=KS.order.map(k=>`<option>${k}</option>`).join('');
 const warn=()=>{const b=num($('pBuy').value),k=num($('pBack').value);$('pNet').textContent=Number.isNaN(b+k)?'':sg(k-b)+'円';$('pNet').className=cls(k-b);
  fail(all.some(r=>r.date===$('pDate').value&&r.buy===b&&r.back===k&&(b||k))?'同じ日・同じ金額の記録がすでにあります。':'','pDup')};
 // 選んだ画像を全部読んでから、同じ一覧の続きは1つにまとめて確認してもらう
@@ -174,13 +180,13 @@ $('pNo').onclick=shut;
 
 // バックアップ
 $('out').onclick=async()=>{const photos={};try{const s=await window.photoStore;for(const r of all)for(const p of r.pics)photos[p]=await s.dump(p)}catch{}
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,entries:all,names,photos},null,1)],{type:'application/json'}));a.download=`shushi-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);$('bk').textContent=`${all.length}件を書き出しました。`};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,entries:all,names,photos,set:{...KS}},null,1)],{type:'application/json'}));a.download=`shushi-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);$('bk').textContent=`${all.length}件を書き出しました。`};
 $('in').onclick=()=>$('inF').click();
-$('inF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d,nm,ph;
- try{const t=await f.text();d=parse(t);({names:nm,photos:ph}=JSON.parse(t))}catch{$('bk').textContent='このファイルは読み込めませんでした。書き出したファイルを選んでください。';return}
+$('inF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d,nm,ph,se;
+ try{const t=await f.text();d=parse(t);({names:nm,photos:ph,set:se}=JSON.parse(t))}catch{$('bk').textContent='このファイルは読み込めませんでした。書き出したファイルを選んでください。';return}
  const had=new Set(all.map(r=>r.id)),fresh=d.filter(r=>!had.has(r.id));
  try{const s=await window.photoStore;for(const r of fresh)for(const p of r.pics)if(/^data:image\/(jpeg|png|webp);base64,/.test(ph?.[p]))await s.put(p,await(await fetch(ph[p])).blob())}catch{note('スクショの一部を取り込めませんでした。')}
- if(change(a=>[...a,...fresh])){readNames();addNames(nm);saveNames();kinds();$('bk').textContent=`${fresh.length}件を追加しました。${d.length-fresh.length?`すでにある${d.length-fresh.length}件はそのままです。`:''}`;draw()}};
+ if(change(a=>[...a,...fresh])){if(se&&!localStorage.getItem(SKEY))window.sets?.use(se);readNames();addNames(nm);saveNames();kinds();$('bk').textContent=`${fresh.length}件を追加しました。${d.length-fresh.length?`すでにある${d.length-fresh.length}件はそのままです。`:''}`;draw()}};
 
 // スクショはこの端末のデータベース（IndexedDB）に置く
 window.photoStore=new Promise((ok,ng)=>{const q=indexedDB.open('shushi-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error)}).then(d=>{
@@ -190,10 +196,10 @@ window.photoStore=new Promise((ok,ng)=>{const q=indexedDB.open('shushi-photos',1
   async dump(id){const b=await get(id);return b&&new Promise(ok=>{const f=new FileReader;f.onload=()=>ok(f.result);f.readAsDataURL(b)})}};
 });
 window.photoStore.catch(()=>{});
-window.app={KINDS,PL,prefill(d,k,p,m){mode('hand');go(d);kind=k;kinds();places(p);const o=$('memo'),t=o.value.trim();if(!t||t===o.dataset.auto)o.value=m;else if(!t.includes(m))o.value=(t+' '+m).slice(0,200);o.dataset.auto=o.value===m?m:'';$('gr').checked=true},c,go,today,esc,cls,sg,draw,find:id=>all.find(r=>r.id===id),savePics(id,pics){const r=all.find(r=>r.id===id),ok=r&&put({...r,pics});draw();return ok}};
-const view=()=>{const h=location.hash,s=h==='#stats',p=h==='#shots',q=h==='#races';document.body.classList.toggle('st',s);document.body.classList.toggle('sh',p);document.body.classList.toggle('rc1',q);
- $('vCal').hidden=s||p||q;$('vRc').hidden=!q;$('vSt').hidden=!s;$('vSh').hidden=!p;
- for(const[i,on]of[['tc',!s&&!p&&!q],['tr',q],['tp',p],['ts',s]])on?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');draw();scrollTo(0,0);if(q)window.race?.enter()};
+window.app={KINDS,PL,KS,setKS(o){setKS(o);if($('kinds').innerHTML)hideKind();kinds();const v=$('pKind').value;$('pKind').innerHTML=KS.order.map(k=>`<option>${k}</option>`).join('');$('pKind').value=v;draw()},prefill(d,k,p,m){mode('hand');go(d);kind=k;kinds();places(p);const o=$('memo'),t=o.value.trim();if(!t||t===o.dataset.auto)o.value=m;else if(!t.includes(m))o.value=(t+' '+m).slice(0,200);o.dataset.auto=o.value===m?m:'';$('gr').checked=true},c,go,today,esc,cls,sg,draw,find:id=>all.find(r=>r.id===id),savePics(id,pics){const r=all.find(r=>r.id===id),ok=r&&put({...r,pics});draw();return ok}};
+const view=()=>{const h=location.hash,s=h==='#stats',p=h==='#shots',q=h==='#races',e=h==='#settings';document.body.classList.toggle('st',s);document.body.classList.toggle('sh',p);document.body.classList.toggle('rc1',q||e);
+ $('vCal').hidden=s||p||q||e;$('vSe').hidden=!e;$('vRc').hidden=!q;$('vSt').hidden=!s;$('vSh').hidden=!p;
+ for(const[i,on]of[['tc',!s&&!p&&!q&&!e],['tr',q],['tp',p],['ts',s]])on?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');draw();scrollTo(0,0);if(q)window.race?.enter()};
 note('');load();readNames();kinds();addEventListener('hashchange',view);view();
 $('tc').addEventListener('click',()=>scrollTo(0,0));$('ts').addEventListener('click',()=>scrollTo(0,0));$('tr').addEventListener('click',()=>window.race?.enter());$('tp').addEventListener('click',()=>scrollTo(0,0));
 

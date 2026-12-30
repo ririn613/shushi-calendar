@@ -41,6 +41,10 @@ const AUTO={オールスターオートレース:'SG','オールスター・オ�
 const NM=[...new Set([...all.map(r=>r.name),...Object.keys(AUTO)])].sort((a,b)=>b.length-a.length),FIN='高知ファイナル',find=t=>{const s=String(t).normalize('NFKC');
  // 高知の最終レースは格付けがなくても重賞の仲間に入れる
  if(/高知/.test(s)&&/ファイナル/.test(s)||/一発逆転ファイナル/.test(s))return FIN;return NM.find(n=>s.includes(n.normalize('NFKC')))||''};
+// 設定で隠した種類は、日程にも出さない
+const vis=r=>!A.KS.hide.includes(K[r.k]),tabs=()=>{const o=A.KS.order,at=t=>Math.min(...K.map((k,i)=>TAB[t][0]({k:i})&&!A.KS.hide.includes(k)?o.indexOf(k):99)),l=Object.keys(TAB).sort((a,b)=>at(a)-at(b)).filter(t=>at(t)<99);
+ for(const b of $('rs').children)if(b.dataset.s){b.hidden=l.length&&!l.includes(b.dataset.s);b.style.order=l.indexOf(b.dataset.s)}else b.style.order=99;
+ $('rs').style.setProperty('--n',l.length||4);if(l.length&&!l.includes(sp)){sp=l[0];f=0}};
 window.race={
  // 記録のグレード。日程にある名前なら表から、なければメモに書かれた「G2」などから。わからなければ空
  // 地方の交流重賞は、国際格付けの東京大賞典だけがG、ほかはJpn
@@ -53,10 +57,10 @@ window.race={
  at(d,place,r){if(d==='2026-12-27'&&place==='中山'&&r===11)return'有馬記念';return r===11&&all.find(x=>x.k===0&&x.date===d&&x.place===place&&x.raw[0]!=='J'&&/[1-3]$/.test(x.raw))?.name||''},
  find,name:r=>find(r.memo)||r.memo.split(/[\s　]/)[0].slice(0,24),
  // カレンダーの印。競馬はG1の日、競艇のSGと競輪のG1・GPは最終日に付ける
- mark(d){const l=all.filter(r=>r.top&&r.end===d),t=[...new Map(l.map(r=>[r.k,r])).values()].slice(0,2);return t.length?`<q>${t.map(r=>`<s ${A.c(K[r.k])}>${r.tag}</s>`).join('')}</q>`:''},
+ mark(d){const l=all.filter(r=>vis(r)&&r.top&&r.end===d),t=[...new Map(l.map(r=>[r.k,r])).values()].slice(0,2);return t.length?`<q>${t.map(r=>`<s ${A.c(K[r.k])}>${r.tag}</s>`).join('')}</q>`:''},
  draw(Y,M,sel){
   kf();
-  shown=sel;const l=all.filter(r=>r.date<=sel&&r.end>=sel&&!r.low);$('dayR').hidden=!l.length;$('dayRL').innerHTML=l.map(row).join('');
+  shown=sel;const l=all.filter(r=>r.date<=sel&&r.end>=sel&&!r.low&&vis(r));$('dayR').hidden=!l.length;$('dayRL').innerHTML=l.map(row).join('');
   list();
  },
  // 重賞の画面を開いたら、今週（なければ次の開催）まで動く
@@ -65,12 +69,12 @@ window.race={
 let built='';
 const go=e=>{if(e)e.scrollIntoView({block:'start'});else scrollTo(0,0)};
 function list(){
- const now=A.today(),k=[sp,f,now].join();if(k===built)return;built=k;
+ tabs();const now=A.today(),k=[sp,f,now,A.KS.hide,A.KS.order].join();if(k===built)return;built=k;
  for(const b of $('rs').children)if(b.dataset.s)b.setAttribute('aria-pressed',b.dataset.s===sp);
  $('rf').innerHTML=TAB[sp][1].map(([t],i)=>`<option value="${i}">${t}</option>`).join('');$('rf').value=f;
  // 月曜から日曜までを1週とする
  const[y,m,d]=now.split('-').map(Number),day=n=>{const t=new Date(y,m-1,d+n);return`${t.getFullYear()}-${p2(t.getMonth()+1)}-${p2(t.getDate())}`},w0=(new Date(y,m-1,d).getDay()+6)%7,mon=day(-w0),sun=day(6-w0);
- const mo=all.filter(r=>TAB[sp][0](r)&&TAB[sp][1][f][1](r)),dates=[...new Set(mo.map(r=>r.date))];let mark=0,last=0,h='';
+ const mo=all.filter(r=>vis(r)&&TAB[sp][0](r)&&TAB[sp][1][f][1](r)),dates=[...new Set(mo.map(r=>r.date))];let mark=0,last=0,h='';
  for(const dt of dates){
   const[,a,b]=dt.split('-').map(Number),w=new Date(YEAR,a-1,b).getDay(),g=mo.filter(r=>r.date===dt),live=g.some(r=>r.end>=mon),week=live&&dt<=sun,first=live&&!mark;if(first)mark=1;
   for(;last<a;)h+=`<h2 id="rm${++last}">${last}月</h2>`;
