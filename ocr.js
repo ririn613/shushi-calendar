@@ -161,6 +161,7 @@ const OCR = (() => {
       return { t, at };
     });
     const res = parse(r.data.text, today, ls, venues);
+    res.text = r.data.text;
     try { res.rows = res.total && res.kind.startsWith('JRA') ? await rows(w, c, ls) : []; } catch { res.rows = []; }
     return res;
   }

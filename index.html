@@ -147,7 +147,7 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <ul id="list"></ul>
 <div id="ent" data-m="hand">
 <fieldset id="md" aria-label="入力のしかた"><button type="button" data-m="shot" aria-pressed="false">スクショ・画像</button><button type="button" data-m="hand" aria-pressed="true">手入力</button></fieldset>
-<div id="shotbox"><button type="button" id="shot">画像を選ぶ</button><input type="file" id="file" accept="image/*" multiple hidden><p>投票履歴などのスクショから、日付と金額を読み取ります。長い一覧は、続きのスクショもまとめて選んでください。記録する前に確認できます。</p></div>
+<div id="shotbox"><button type="button" id="shot">画像を選ぶ</button><input type="file" id="file" accept="image/*" multiple hidden><p>投票履歴などのスクショから、日付と金額を読み取ります。紙の馬券は、1枚ずつ、2つのQRコードがはっきり写るように撮った写真を選んでください。長い一覧は、続きのスクショもまとめて選んでください。記録する前に確認できます。</p></div>
 <p id="sm" role="status" hidden></p>
 <form id="pend" autocomplete="off" hidden>
 <h3>この内容でいいですか？</h3><p id="pMsg"></p>
@@ -155,6 +155,7 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <div class="two"><label>日付<input id="pDate" type="date"></label><label>種類<select id="pKind"></select></label></div>
 <div id="pPlaceB"><label id="pPlaceT" for="pPlace">競馬場</label><select id="pPlace"></select></div>
 <div class="two"><label>使った額（円）<input id="pBuy" inputmode="numeric" placeholder="0"></label><label>戻った額（円）<input id="pBack" inputmode="numeric" placeholder="0"></label></div>
+<label class="ck" id="pWtL" hidden><input type="checkbox" id="pWt">結果待ち（払戻はあとで入れる）</label>
 <div id="pN"><label>画像にあった金額（タップで入ります）</label><div class="nums" id="pNums"></div></div>
 <label>メモ<input id="pMemo" maxlength="200" placeholder="重賞の名前など"></label>
 <label class="ck"><input type="checkbox" id="pGr">重賞として記録する</label>
@@ -237,6 +238,7 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <div id="toast" role="status" hidden><span>記録を消しました</span><button id="undo">元に戻す</button></div>
 
 <script src="ocr.js"></script>
+<script src="ticket.js"></script>
 <script src="app.js"></script>
 <script src="photo.js"></script>
 <script src="race.js"></script>

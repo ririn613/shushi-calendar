@@ -6,6 +6,7 @@
 
 - 日付を選んで、使った額と戻った額を記録
 - 投票履歴のスクショから金額を読み取り（記録の前に確認が出ます）
+- 競馬の紙の馬券は、写真に写ったQRコードから会場・レース・買い目・金額を読み取り
 - 競馬場・競艇場・競輪場・オートレース場を選んで記録。パチンコとパチスロは、店と台の名前を登録して次から選択
 - 月・年・これまで全部の差額と回収率、種類別・会場別・台別の集計
 - 結果がまだの馬券は「結果待ち」にして、決まるまで集計から外す
@@ -22,5 +23,7 @@
 
 記録もスクショも、使っている端末の中だけで扱い、外には送りません。作った人にも見えません。
 ブラウザのデータを消したり、機種を変えたりすると記録も消えるため、「統計」の画面からときどき書き出してください。
+
+馬券のQRコードの読み取りには [zxing-wasm](https://github.com/Sec-ant/zxing-wasm)（MIT License）を使い、桁の並びは [horceracing_ticket_qr_reader](https://github.com/strangerxxxx/horceracing_ticket_qr_reader)（MIT License, Copyright (c) 2025 stranger）を参考にしました。
 
 文字の読み取りには [Tesseract.js](https://github.com/naptha/tesseract.js)（Apache License 2.0）を使っています。読み取り用の部品と日本語の認識データは、はじめて使う時にインターネットから読み込みます。
