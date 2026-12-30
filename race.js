@@ -26,11 +26,11 @@ BIKE=`2/20-2/23 全日本選抜競輪 G1 広島|3/19-3/22 ウィナーズカッ�
 8/5-8/8 記念競輪 G3 宇都宮|8/16-8/18 記念競輪 G3 豊橋|8/21-8/24 記念競輪 G3 玉野|8/26-8/29 記念競輪 G3 奈良|9/2-9/5 記念競輪 G3 豊橋|9/9-9/12 記念競輪 G3 岸和田|9/25-9/28 記念競輪 G3 函館|9/30-10/3 記念競輪 G3 熊本|10/16-10/19 記念競輪 G3 別府|10/21-10/24 記念競輪 G3 京王閣|10/31-11/3 記念競輪 G3 四日市|11/6-11/9 記念競輪 G3 防府|11/11-11/14 記念競輪 G3 京王閣|12/2-12/5 記念競輪 G3 松戸|12/9-12/12 記念競輪 G3 静岡|12/16-12/19 記念競輪 G3 広島|12/23-12/26 記念競輪 G3 佐世保`,
 // オートレースはJKAが発表した2026年度・2027年度のSGと特別G1
 AUTOR=`2/9-2/14 全日本選抜オートレース SG 川口|3/18-3/22 プレミアムカップ G1 山陽|4/24-4/29 オールスター・オートレース SG 川口|8/10-8/15 オートレースグランプリ SG 伊勢崎|9/22-9/26 プレミアムカップ G1 浜松|10/29-11/3 日本選手権オートレース SG 飯塚|12/27-12/31 スーパースター王座決定戦 SG 川口`;
-const A=window.app,$=i=>document.getElementById(i),K=['JRA（中央）','NAR（地方）','競艇','競輪','オートレース'],N={1:'Ⅰ',2:'Ⅱ',3:'Ⅲ'},p2=n=>String(n).padStart(2,'0');
+const A=window.app,$=i=>document.getElementById(i),K=['JRA（中央）','NAR（地方）','競艇','競輪','オートレース'],p2=n=>String(n).padStart(2,'0');
 const iso=d=>{const[m,x]=d.split('/');return`${YEAR}-${p2(m)}-${p2(x)}`},md=d=>+d.slice(5,7)+'/'+ +d.slice(8);
 const read=(t,k)=>t.split(/[|\n]/).map(s=>{const[d,name,g,place,len]=s.split(' '),[a,b]=d.split('-');
  return{raw:g,date:iso(a),end:iso(b||a),name,place,len,k,top:k<2?/1$/.test(g):/^(SG|GP|G1)$/.test(g),tag:k<2?'G1':g,low:g==='G3',
-  g:k>1?g:g==='L'?'L':g==='-'?'交流':(k?'交流':g[0]==='J'?'J・G':'G')+N[g.at(-1)]}});
+  g:k>1?g:g==='L'?'L':g==='-'?'交流':(k?name==='東京大賞典'?'G':'Jpn':g[0]==='J'?'J・G':'G')+g.at(-1)}});
 const all=[...read(JRA,0),...read(NAR,1),...read(BOAT,2),...read(BIKE,3),...read(AUTOR,4)].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.k-b.k);
 const TAB={競馬:[r=>r.k<2,[['すべて',()=>1],['中央',r=>r.k===0],['地方交流',r=>r.k===1],['G1だけ',r=>r.top]]],競艇:[r=>r.k===2,[['すべて',()=>1],['SGだけ',r=>r.top]]],競輪:[r=>r.k===3,[['すべて',()=>1],['G3を除く',r=>!r.low],['G1以上',r=>r.top]]],オートレース:[r=>r.k===4,[['すべて',()=>1],['SGだけ',r=>r.g==='SG']]]};
 let sp='競馬',f=0,shown='',tm=0;
@@ -67,7 +67,7 @@ window.race={
  enter(){go($('rnow'))},
 };
 let built='';
-const go=e=>{if(e)e.scrollIntoView({block:'start'});else scrollTo(0,0)};
+const go=e=>{if(e){document.body.style.setProperty('--rb',$('rbar').offsetHeight+8+'px');e.scrollIntoView({block:'start'})}else scrollTo(0,0)};
 function list(){
  tabs();const now=A.today(),k=[sp,f,now,A.KS.hide,A.KS.order].join();if(k===built)return;built=k;
  for(const b of $('rs').children)if(b.dataset.s)b.setAttribute('aria-pressed',b.dataset.s===sp);

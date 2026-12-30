@@ -112,8 +112,8 @@ label{font-size:14px;font-weight:700;display:block}
 #rbar{position:sticky;top:0;z-index:3;background:var(--soft);padding:10px 0 8px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 #rs{display:grid;grid-template-columns:repeat(3,auto) minmax(0,1.3fr);gap:6px}#rs button{font-size:16px;padding:0 6px}#rs select{min-height:44px;padding:0 6px}
 #rm{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}#rm button{flex:none;padding:0 13px;font-size:15px}#rm :first-child{background:#f0b429;border-color:#f0b429;color:#13201a}
-#rl h2{grid-column:1/-1;font-size:24px;margin:22px 0 0;padding-bottom:4px;border-bottom:3px solid var(--turf);scroll-margin-top:124px}
-.rd{scroll-margin-top:124px}.wk1{border:3px solid #f0b429;border-radius:10px;padding:0 10px 6px}
+#rl h2{grid-column:1/-1;font-size:24px;margin:22px 0 0;padding-bottom:4px;border-bottom:3px solid var(--turf);scroll-margin-top:var(--rb,172px)}
+.rd{scroll-margin-top:var(--rb,172px)}.wk1{border:3px solid #f0b429;border-radius:10px;padding:0 10px 6px}
 @media(max-width:820px){#vRc{padding-top:12px}}
 #rt{position:fixed;left:16px;right:16px;bottom:calc(var(--tb,62px) + 12px);z-index:6;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 16px;font-weight:700;text-align:center;box-shadow:0 3px 14px #0005}#rt:empty{display:none}
 #sv{border:0;border-radius:10px;padding:14px;width:min(94vw,460px);max-height:94vh;background:var(--bg);color:var(--ink)}#sv::backdrop{background:#000c}#sv h2{margin-bottom:8px}#sv .big{max-height:36vh}#sv .big img{border-radius:6px}
@@ -214,7 +214,7 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <section class="bk"><h2>データの保存と機種変更</h2><p>記録はこの端末の中だけにあります。ブラウザのデータを消すと記録も消えるので、ときどき書き出してください。</p><div class="row"><button id="out">書き出す</button><button id="in">取り込む</button><input type="file" id="inF" hidden></div><p id="bk" role="status"></p>
 <h3>機種変更のしかた</h3><ol><li>前のスマホで「書き出す」を押します。「shushi-日付.json」というファイルが保存されます。</li><li>そのファイルを、メールやGoogleドライブなどで新しいスマホに送ります。</li><li>新しいスマホでこのページを開き、「取り込む」を押して、そのファイルを選びます。</li></ol><p>記録、店と台の名前、残したスクショが元どおりになります。戻ったことを確かめるまで、前のスマホのデータは消さないでください。</p></section>
 </div></div>
-<div class="low" id="vRc" hidden><div class="in" style="display:block"><h2 style="font-size:26px">2027年の重賞</h2><div id="rbar"><div id="rs" role="group" aria-label="競技" style="--c:var(--turf)"><button type="button" data-s="競馬">競馬</button><button type="button" data-s="競艇">競艇</button><button type="button" data-s="競輪">競輪</button><button type="button" data-s="オートレース">オート</button><select id="rf" aria-label="しぼり込み"></select></div><div id="rm" role="group" aria-label="月へ移動"></div></div><div id="rl"></div><p class="src">2027年の日程で、2026年12月時点の情報です。競馬はJRA公式の重賞一覧と地方競馬ダート主要競走一覧、競艇は日本モーターボート競走会の発表（SGとプレミアムG1）、競輪はJKAの発表をまとめた一覧、オートレースはJKAの発表（SGと特別G1）をもとにしています。根岸S、オーシャンS、キーンランドC、みやこS、武蔵野SはGⅡ、キャピタルSはGⅢへの昇格を申請中です。競艇の周年記念などのG1とG2は入っていません。競輪の「記念競輪」は正式な名前がまだ出ていないものです。日程は変わることがあるので、買う前に主催者の発表をご確認ください。</p></div></div>
+<div class="low" id="vRc" hidden><div class="in" style="display:block"><h2 style="font-size:26px">2027年の重賞</h2><div id="rbar"><div id="rs" role="group" aria-label="競技" style="--c:var(--turf)"><button type="button" data-s="競馬">競馬</button><button type="button" data-s="競艇">競艇</button><button type="button" data-s="競輪">競輪</button><button type="button" data-s="オートレース">オート</button><select id="rf" aria-label="しぼり込み"></select></div><div id="rm" role="group" aria-label="月へ移動"></div></div><div id="rl"></div><p class="src">2027年の日程で、2026年12月時点の情報です。競馬はJRA公式の重賞一覧と地方競馬ダート主要競走一覧、競艇は日本モーターボート競走会の発表（SGとプレミアムG1）、競輪はJKAの発表をまとめた一覧、オートレースはJKAの発表（SGと特別G1）をもとにしています。根岸S、オーシャンS、キーンランドC、みやこS、武蔵野SはG2、キャピタルSはG3への昇格を申請中です。競艇の周年記念などのG1とG2は入っていません。競輪の「記念競輪」は正式な名前がまだ出ていないものです。日程は変わることがあるので、買う前に主催者の発表をご確認ください。</p></div></div>
 <div class="low" id="vSe" hidden><div class="in" style="display:block"><h2 style="font-size:26px;margin-bottom:18px">設定</h2>
 <h2>種類の並び順と表示</h2><p style="font-size:14px;color:var(--sub)">チェックを外すと、入力と重賞日程に出なくなります。前の記録は消えず、合計にも入ったままです。</p><ul id="seK"></ul>
 <h2 style="margin-top:28px">画面の色</h2><div id="seC" role="group" aria-label="画面の色"></div>
@@ -226,6 +226,7 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <style>
 .hd2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px}.hd2 .sum{flex:1 1 auto}
 #apB{display:flex;align-items:center;gap:6px;min-height:44px;margin-top:6px;padding:0 12px;background:transparent;border-color:#ffffff66;color:#fff;font-size:15px}#apB svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+@media(max-width:380px){#apB{padding:0 7px;font-size:14px;gap:4px}#setB{width:40px}.hb{gap:5px}.hd2{gap:0 8px}body:not(.st) .sum div{gap:8px}}
 #ap{border:0;border-radius:10px;padding:16px;width:min(94vw,400px);max-height:94vh;background:var(--bg);color:var(--ink)}#ap::backdrop{background:#000c}#ap p{font-size:15px;margin:6px 0 12px}
 #ap svg{display:block;width:min(100%,230px);margin:0 auto;border-radius:8px}#ap figure{margin:0 0 14px;text-align:center;font-size:15px;font-weight:700}#ap figcaption{margin-top:6px}
 #ap a{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:8px;color:#fff;font-size:19px;font-weight:900;text-decoration:none}#apL{background:#04a044}#ap #apT{background:#1c57b5;font-size:17px}

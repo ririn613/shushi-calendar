@@ -9,6 +9,7 @@ try{setKS(JSON.parse(localStorage.getItem(SKEY)))}catch{}
 const first=()=>KS.order.find(k=>!KS.hide.includes(k)),hideKind=()=>{if(!edit&&KS.hide.includes(kind)){kind=first();kinds()}};
 const PL={[KINDS[0]]:['中山','東京','阪神','京都','中京','新潟','福島','小倉','札幌','函館'],[KINDS[1]]:['大井','川崎','船橋','浦和','門別','帯広','盛岡','水沢','金沢','笠松','名古屋','園田','姫路','高知','佐賀'],競艇:['桐生','戸田','江戸川','平和島','多摩川','浜名湖','蒲郡','常滑','津','三国','びわこ','住之江','尼崎','鳴門','丸亀','児島','宮島','徳山','下関','若松','芦屋','福岡','唐津','大村'],競輪:['函館','青森','いわき平','弥彦','前橋','取手','宇都宮','大宮','西武園','京王閣','立川','松戸','千葉','川崎','平塚','小田原','伊東','静岡','名古屋','岐阜','大垣','豊橋','富山','松阪','四日市','福井','奈良','向日町','和歌山','岸和田','玉野','広島','防府','高松','小松島','高知','松山','小倉','久留米','武雄','佐世保','別府','熊本'],オートレース:['川口','伊勢崎','浜松','飯塚','山陽']};
 const esc=s=>String(s).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';');
+const pct=v=>Math.round(v*100).toLocaleString('ja-JP')+'%';
 const yen=v=>v.toLocaleString('ja-JP')+'円',sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('ja-JP');
 const short=v=>Math.abs(v)<10000?sg(v):(v>0?'+':'−')+(Math.floor(Math.abs(v)/1000)/10).toLocaleString('ja-JP')+'万';
 const cls=v=>v>0?'p':v<0?'m':'',pad=n=>String(n).padStart(2,'0'),key=(y,m,d)=>y+'-'+pad(m)+'-'+pad(d);
@@ -65,7 +66,7 @@ function show(){
  $('prev').hidden=$('next').hidden=every();
  $('prev').ariaLabel=yr()?'前の年':'前の月';$('next').ariaLabel=yr()?'次の年':'次の月';
  $('sNet').textContent=sg(t.n)+'円';$('sNet').className=t.n<0?'m':'';
- $('sBuy').textContent=yen(t.b);$('sBack').textContent=yen(t.k);$('sRate').textContent=t.b?Math.round(t.k/t.b*100)+'%':'−';
+ $('sBuy').textContent=yen(t.b);$('sBack').textContent=yen(t.k);$('sRate').textContent=t.b?pct(t.k/t.b):'−';
  const first=new Date(Y,M-1,1).getDay(),len=new Date(Y,M,0).getDate(),td=today();let h='<span></span>'.repeat(first);
  for(let d=1;d<=len;d++){const k=key(Y,M,d),a=mo.filter(r=>r.date===k),n=tot(a).n,ks=[...new Set(a.map(r=>r.kind))];
   h+=`<button data-d="${k}" class="${a.length?n<0?'md':'pd':''} ${k===sel?'sel':''} ${k===td?'td':''}" aria-pressed="${k===sel}" aria-label="${M}月${d}日${wd.has(k)?' 結果待ちあり':''}${a.length?' '+esc(ks.join('、'))+' '+sg(n)+'円':''}"><i>${d}</i>${window.race?.mark(k)||''}${window.share?.cal(a)||''}${!a.length&&wd.has(k)?'<b class="wt">待ち</b>':''}${a.length?`<em>${ks.map(x=>`<u ${c(x)}></u>`).join('')}${wd.has(k)?'<u style="--c:#f0b429"></u>':''}</em><b class="${cls(n)}">${innerWidth<600?short(n).replace('+',''):sg(n)}</b>`:''}</button>`}
@@ -74,13 +75,13 @@ function show(){
  const dn=`${p[1]}月${p[2]}日（${'日月火水木金土'[new Date(p[0],p[1]-1,p[2]).getDay()]}）`;$('dayL').hidden=!day.length;$('dayLT').textContent=dn+'の記録';$('dayT').innerHTML=`${dn}<span>収支入力</span>`;
  $('list').innerHTML=day.map(r=>`<li><span class="dot" ${c(r.kind)}>${esc([r.kind,r.place,r.machine].filter(Boolean).join(' '))}${r.grade?`<mark>${window.race?.grade(r)||'重賞'}</mark>`:''}${r.wait?'<mark class="wt">結果待ち</mark>':window.share?.badge(r)||''}</span><b class="${cls(r.back-r.buy)}">${r.wait?'':sg(r.back-r.buy)+'円'}</b><small>${r.wait?yen(r.buy)+' 購入':yen(r.buy)+' → '+yen(r.back)}${r.memo?'<br>'+esc(r.memo):''}</small>${window.photo?.thumbs(r)||''}${r.wait?`<span class="wr"><input inputmode="numeric" data-v="1" aria-label="戻った額（円）" placeholder="戻った額"><button type="button" class="go" data-w="${esc(r.id)}">当たり</button><button type="button" data-w="${esc(r.id)}" data-l="1">はずれ</button></span>`:''}<span class="bt"><button data-e="${esc(r.id)}">直す</button><button data-x="${esc(r.id)}">消す</button>${window.photo?.btn(r)||''}${r.wait?'':window.share?.btn(r)||''}</span></li>`).join('');
  $('save').textContent=edit?'直した内容で保存する':'記録する';$('cancel').hidden=!edit;
- $('byK').innerHTML=[...new Set(base.map(r=>r.kind))].sort((a,b)=>KS.order.indexOf(a)-KS.order.indexOf(b)).map(k=>[k,tot(base.filter(r=>r.kind===k))]).map(([k,v])=>`<div class="k"><span class="dot" ${c(k)}>${esc(k)}</span><span>${v.b?'回収率 '+Math.round(v.k/v.b*100)+'%':''}</span><b class="${cls(v.n)}">${sg(v.n)}円</b></div>`).join('')||'<p>記録はまだありません。</p>';
+ $('byK').innerHTML=[...new Set(base.map(r=>r.kind))].sort((a,b)=>KS.order.indexOf(a)-KS.order.indexOf(b)).map(k=>[k,tot(base.filter(r=>r.kind===k))]).map(([k,v])=>`<div class="k"><span class="dot" ${c(k)}>${esc(k)}</span><span>${v.b?'回収率 '+pct(v.k/v.b):''}</span><b class="${cls(v.n)}">${sg(v.n)}円</b></div>`).join('')||'<p>記録はまだありません。</p>';
  window.photo?.album(base);
  $('byWb').hidden=!wl.length;$('byW').innerHTML=wl.sort((a,b)=>a.date<b.date?-1:1).map(r=>`<button type="button" class="k kj" data-jump="${esc(r.id)}"><span class="dot" ${c(r.kind)}>${esc(r.memo||r.kind)}<small>${r.date.slice(5).replace(/^0/,'').replace(/-0?/,'/')} ${esc(r.place)}</small></span><b>${yen(r.buy)}</b></button>`).join('');
  const gs=base.filter(r=>r.grade).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.at-a.at);$('byGb').hidden=!gs.length;
- $('byG').innerHTML=gs.map(r=>`<button type="button" class="k kj" data-jump="${esc(r.id)}"><span class="dot" ${c(r.kind)}>${esc(window.race?.name(r)||'重賞')}${window.race?.grade(r)?`<mark>${window.race.grade(r)}</mark>`:''}<small>${r.date.slice(5).replace(/^0/,'').replace(/-0?/,'/')} ${esc(r.place)}　${yen(r.buy)} → ${yen(r.back)}</small></span><b class="${cls(r.back-r.buy)}">${sg(r.back-r.buy)}円</b></button>`).join('');
+ $('byG').innerHTML=gs.map(r=>`<button type="button" class="k kj" data-jump="${esc(r.id)}"><span class="dot" ${c(r.kind)}>${esc(window.race?.name(r)||'重賞')}${window.race?.grade(r)?`<mark>${window.race.grade(r)}</mark>`:''}<small>${r.date.slice(5).replace(/^0/,'').replace(/-0?/,'/')}${r.place?' '+esc(r.place):''}　${yen(r.buy)} → ${yen(r.back)}</small></span><b class="${cls(r.back-r.buy)}">${sg(r.back-r.buy)}円</b></button>`).join('');
  const group=(box,out,f,none)=>{const m=new Map;for(const r of base){if(!opts(f,r.kind))continue;const k=r.kind+'|'+r[f];m.set(k,[...(m.get(k)||[]),r])}
-  $(box).hidden=!m.size;$(out).innerHTML=[...m.values()].map(a=>[a[0],tot(a)]).sort((a,b)=>b[1].b-a[1].b).map(([r,v])=>`<div class="k"><span class="dot" ${c(r.kind)}>${esc(r[f]||word(f,r.kind)+none)}</span><span>${v.b?'回収率 '+Math.round(v.k/v.b*100)+'%':''}</span><b class="${cls(v.n)}">${sg(v.n)}円</b></div>`).join('')};
+  $(box).hidden=!m.size;$(out).innerHTML=[...m.values()].map(a=>[a[0],tot(a)]).sort((a,b)=>b[1].b-a[1].b).map(([r,v])=>`<div class="k"><span class="dot" ${c(r.kind)}>${esc(r[f]||word(f,r.kind)+none)}</span><span>${v.b?'回収率 '+pct(v.k/v.b):''}</span><b class="${cls(v.n)}">${sg(v.n)}円</b></div>`).join('')};
  group('byPb','byP','place','の指定なし');group('byMb','byM','machine','の指定なし');
  const ms=[...Array(12)].map((_,i)=>tot(rows.filter(r=>r.date.startsWith(Y+'-'+pad(i+1))))),mx=Math.max(1,...ms.map(v=>Math.abs(v.n)));
  $('yT').textContent=`${Y}年の${flt||'合計'} ${sg(tot(rows).n)}円`;
@@ -165,7 +166,7 @@ function showOne({f,r,bad,day,part}){cur=f;
  URL.revokeObjectURL(shot);shot=URL.createObjectURL(f);$('pImg').src=shot;
  $('pDate').value=r.date||day;$('pKind').value=r.kind||kind;$('pBuy').value=r.buy||'';$('pBack').value=r.back||'';$('pMemo').value='';$('pGr').checked=false;const T=r.ticket,tn=T&&(window.race?.at(r.date,T.place,T.r)||window.race?.find((T.place==='高知'?'高知 ':'')+(r.text||'').replace(/\s/g,''))||'');if(T){$('pMemo').value=`${tn?tn+' ':''}${T.r}R ${T.bets.join('、')}`.slice(0,200);$('pGr').checked=!!tn}
  $('pWtL').hidden=!T;pwt(!!T);fill('pPlace',$('pKind').value,r.place);
- $('pMsg').textContent=(T?'馬券のQRコードから、会場・レース・買い目・金額を読み取りました。日付は写真の文字から読んだので、馬券と見比べてください。払戻がわかっていれば、「結果待ち」を外して入れてください。':r.many?'馬券が2枚以上写っているようです。1枚ずつ撮った写真を選んでください。':bad?'文字を読み取れませんでした。通信の状態をご確認いただくか、画像を見ながら入れてください。':r.buy||r.back?'読み間違いがあるので、画像と見比べてください。':'金額をうまく読み取れませんでした。画像を見ながら入れてください。')+(part?'一覧の一部しか読めなかったので、会場ごとには分けていません。続きのスクショもまとめて選ぶと分かれます。':'')+(r.date?'':T?'（日付は読めなかったので、選んでいる日にしています）':'日付は読み取れなかったので、選んでいる日にしています。');
+ $('pMsg').textContent=(T?'馬券のQRコードから、会場・レース・買い目・金額を読み取りました。日付は写真の文字から読んだので、馬券と見比べてください。払戻がわかっていれば、「結果待ち」を外して入れてください。':r.many?'馬券が2枚以上写っているようです。1枚ずつ撮った写真を選んでください。':bad?'文字を読み取れませんでした。通信の状態をご確認いただくか、画像を見ながら入れてください。':r.buy||r.back?'読み間違いがあるかもしれないので、画像と見比べてください。':'金額をうまく読み取れませんでした。画像を見ながら入れてください。')+(part?'一覧の一部しか読めなかったので、会場ごとには分けていません。続きのスクショもまとめて選ぶと分かれます。':'')+(r.date?'':T?'（日付は読めなかったので、選んでいる日にしています）':'日付は読み取れなかったので、選んでいる日にしています。');
  $('pNums').innerHTML=r.found.map(v=>`<button type="button" data-v="${v}">${v.toLocaleString()}</button>`).join('');$('pN').hidden=!r.found.length;
  $('keep').checked=r.back>r.buy;into='pBuy';fail('','pErr');mode('shot');$('pend').hidden=false;warn();$('pend').scrollIntoView({block:'start'});
 }

@@ -3,7 +3,7 @@
 {
 const A=window.app,$=i=>document.getElementById(i),FONT='"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif';
 let rec=null,blob=null,turn=0;
-const yen=v=>v.toLocaleString('ja-JP')+'円',rate=r=>r.buy?Math.round(r.back/r.buy*100)+'%':'';
+const yen=v=>v.toLocaleString('ja-JP')+'円',rate=r=>r.buy?Math.round(r.back/r.buy*100).toLocaleString('ja-JP')+'%':'';
 const place=r=>[r.kind,r.place,r.machine].filter(Boolean).join(' '),day=r=>{const[y,m,d]=r.date.split('-').map(Number);return`${y}年${m}月${d}日（${'日月火水木金土'[new Date(y,m-1,d).getDay()]}）`};
 const words=r=>[day(r),place(r),stamps(r).filter(s=>s[1]&&!s[3]).map(([t,s])=>`【${t==='帯'?'帯！'+s:t+s}】`).join(''),$('svM').checked?r.memo:'',`${yen(r.buy)} → ${yen(r.back)}`,`${A.sg(r.back-r.buy)}円${rate(r)?`（回収率${rate(r)}）`:''}`].filter(Boolean).join('\n');
 const pics=async r=>{if(!$('svP').checked)return[];const s=await window.photoStore,out=[];for(const p of r.pics||[]){const i=new Image;i.src=await s.url(p);await i.decode();out.push(i)}return out};
@@ -79,7 +79,7 @@ const file=()=>new File([blob],`shushi-${rec.date}.${blob.type==='image/png'?'pn
 const canShare=()=>{try{return !window.claude&&!!navigator.canShare?.({files:[new File(['x'],'x.png',{type:'image/png'})]})}catch{return false}};
 // カレンダーのマスに押す判子。その日に勝った記録のうち、いちばん派手なものを1つ
 const seal=l=>{const w=l.filter(r=>!r.wait&&r.back>r.buy).map(r=>{const b=big(r);if(r.back>=1e6)return[3,r.back,'帯',man(r.back)+'万'];
-  if(b){const m=/^(\d*万)(.+)$/.exec(b[0]);return[2,per(r)||r.back,m[1],m[2]]}return[1,r.back,r.kind==='宝くじ'?'当':KN(r)<5?'的':'勝',r.kind==='宝くじ'?'選':KN(r)<5?'中':'ち']}).sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0];
+  if(b){const m=/^(\d*万)(.+)$/.exec(b[0]);return[2,per(r)||r.back,m[1],m[2]]}return[1,r.back,r.kind==='宝くじ'?'当':KN(r)<5?'的':'勝',r.kind==='宝くじ'?'せん':KN(r)<5?'中':'ち']}).sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0];
  return w?`<span class="seal${w[0]>1?' au':''}" aria-hidden="true"><span>${w[2]}</span><span>${w[3]}</span></span>`:''};
 window.share={cal:seal,badge:r=>stamps(r).filter(s=>s[2]).map(([t,s])=>`<mark class="hot">${A.esc(t==='帯'?'帯 '+s:t)}</mark>`).join(''),btn:r=>`<button type="button" data-share="${A.esc(r.id)}">共有</button>`};
 const show=r=>{rec=r;$('svPL').hidden=!r.pics?.length||!!window.claude;$('svP').checked=false;$('svML').hidden=!r.memo;$('svM').checked=!!r.memo;$('svI').removeAttribute('src');
