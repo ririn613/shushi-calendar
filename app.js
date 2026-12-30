@@ -123,15 +123,39 @@ const msg=t=>{$('sm').hidden=!t;$('sm').textContent=t||''};
 $('pKind').innerHTML=KINDS.map(k=>`<option>${k}</option>`).join('');
 const warn=()=>{const b=num($('pBuy').value),k=num($('pBack').value);$('pNet').textContent=Number.isNaN(b+k)?'':sg(k-b)+'円';$('pNet').className=cls(k-b);
  fail(all.some(r=>r.date===$('pDate').value&&r.buy===b&&r.back===k&&(b||k))?'同じ日・同じ金額の記録がすでにあります。':'','pDup')};
+// 選んだ画像を全部読んでから、同じ一覧の続きは1つにまとめて確認してもらう
+let ready=[],many=null;
 async function next(){
- if(busy||!$('pend').hidden||!queue.length)return;
- busy=true;$('shot').disabled=true;const f=cur=queue.shift(),day=sel;msg('文字の読み取りを準備しています。はじめての時は少し時間がかかります。');
- let r={date:'',kind:'',buy:0,back:0,place:'',found:[]},bad=false;
- try{r=await OCR.read(f,today(),m=>{if(m.status==='recognizing text')msg(`スクショを読み取っています… ${Math.round(m.progress*100)}%`)},PL)}catch{bad=true}
- busy=false;$('shot').disabled=false;msg('');
+ if(busy||!$('pend').hidden||!$('pm').hidden)return;
+ if(ready.length){const j=ready.shift();return j.list?showMany(j):showOne(j)}
+ if(!queue.length)return;
+ busy=true;$('shot').disabled=true;const day=sel,fs=queue.splice(0),got=[];msg('文字の読み取りを準備しています。はじめての時は少し時間がかかります。');
+ for(const[i,f]of fs.entries()){let r={date:'',kind:'',buy:0,back:0,place:'',found:[],rows:[]},bad=false;
+  try{r=await OCR.read(f,today(),m=>{if(m.status==='recognizing text')msg(`スクショを読み取っています…${fs.length>1?`（${i+1}/${fs.length}枚目）`:` ${Math.round(m.progress*100)}%`}`)},PL)}catch{bad=true}
+  got.push({f,r,bad,day})}
+ for(const g of got){const same=g.r.rows.length&&g.r.date&&ready.find(j=>j.same&&j.r.date===g.r.date&&String(j.r.total)===String(g.r.total));if(same)same.same.push(g);else ready.push(g.r.rows.length?{...g,same:[g]}:g)}
+ for(const j of ready)if(j.same){const m=OCR.merge(j.same.map(g=>g.r)),R=new Map;
+  for(const x of m.rows){const k=x.place+x.r;if(!R.has(k))R.set(k,{place:x.place,r:x.r,name:window.race?.at(j.r.date,x.place,x.r)||'',bets:[],hits:[]});const o=R.get(k);o.bets.push([x.no,x.buy,x.back]);if(x.back)o.hits.push(x.type)}
+  const l=m.full&&window.app.split?window.app.split({kind:j.r.kind,buy:j.r.total[0],back:j.r.total[1],places:[],races:[...R.values()].map(o=>({...o,hit:[...new Set(o.hits)].filter(Boolean).join('・')}))}):[];
+  if(l.length>1)j.list=l.map(({fin,warn,paper,...r})=>({...r,date:j.r.date})).sort((a,b)=>b.grade-a.grade);
+  else if(!m.full)j.part=true}
+ busy=false;$('shot').disabled=false;msg('');next();
+}
+function showMany(j){many=j;$('keep2').checked=j.list.reduce((a,r)=>a+r.back-r.buy,0)>0;fail('','pmE');drawMany();mode('shot');$('pm').hidden=false;$('pm').scrollIntoView({block:'start'})}
+function drawMany(){const l=many.list,o=all.filter(r=>r.date===l[0].date&&r.kind===l[0].kind),s=(a,k)=>a.reduce((n,r)=>n+r[k],0),T=many.r.total,dup=o.length&&s(o,'buy')===T[0]&&s(o,'back')===T[1];
+ $('pmT').innerHTML=(dup?'<strong>同じ日・同じ金額の記録がすでにあります。</strong><br>':'')+`会場ごとに分けました。合計は画面の総額（${yen(T[0])} → ${yen(T[1])}）と合っています。`;
+ $('pl').innerHTML=l.map(r=>`<li><span class="dot" ${c(r.kind)}>${esc(r.date.replaceAll('-','/'))}　${esc(r.place)}${r.grade?`<mark>${window.race?.grade(r)||'重賞'}</mark>`:''}</span><b class="${cls(r.back-r.buy)}">${sg(r.back-r.buy)}円</b><small>${yen(r.buy)} → ${yen(r.back)}${r.memo?'<br>'+esc(r.memo):''}</small></li>`).join('')}
+$('pmN').onclick=()=>{$('pm').hidden=true;many=null;next()};
+$('pmY').onclick=async()=>{if(saving||!many)return;let pics=[],lost=false;const l=many.list;
+ if($('keep2').checked&&window.photo){saving=true;try{pics=await window.photo.add(many.same.map(g=>g.f))}catch{lost=true}saving=false}
+ // 画像は一番勝った記録にだけ付ける
+ const top=l.reduce((a,r)=>r.back-r.buy>a.back-a.buy?r:a),t=Date.now(),add=l.map((r,i)=>({...r,id:uid(),machine:'',pics:r===top?pics:[],at:t+i}));
+ if(!change(a=>[...a,...add])){window.photo?.drop(pics);return fail('保存できませんでした。','pmE')}
+ $('pm').hidden=true;go(l[0].date);many=null;await next();if(!busy&&$('pend').hidden&&$('pm').hidden)msg(lost?'記録しました。スクショは保存できませんでした。':'記録しました。')};
+function showOne({f,r,bad,day,part}){cur=f;
  URL.revokeObjectURL(shot);shot=URL.createObjectURL(f);$('pImg').src=shot;
  $('pDate').value=r.date||day;$('pKind').value=r.kind||kind;$('pBuy').value=r.buy||'';$('pBack').value=r.back||'';$('pMemo').value='';$('pGr').checked=false;fill('pPlace',$('pKind').value,r.place);
- $('pMsg').textContent=(bad?'文字を読み取れませんでした。通信の状態をご確認いただくか、画像を見ながら入れてください。':r.buy||r.back?'読み間違いがあるので、画像と見比べてください。':'金額をうまく読み取れませんでした。画像を見ながら入れてください。')+(r.date?'':'日付は読み取れなかったので、選んでいる日にしています。');
+ $('pMsg').textContent=(bad?'文字を読み取れませんでした。通信の状態をご確認いただくか、画像を見ながら入れてください。':r.buy||r.back?'読み間違いがあるので、画像と見比べてください。':'金額をうまく読み取れませんでした。画像を見ながら入れてください。')+(part?'一覧の一部しか読めなかったので、会場ごとには分けていません。続きのスクショもまとめて選ぶと分かれます。':'')+(r.date?'':'日付は読み取れなかったので、選んでいる日にしています。');
  $('pNums').innerHTML=r.found.map(v=>`<button type="button" data-v="${v}">${v.toLocaleString()}</button>`).join('');$('pN').hidden=!r.found.length;
  $('keep').checked=r.back>r.buy;into='pBuy';fail('','pErr');mode('shot');$('pend').hidden=false;warn();$('pend').scrollIntoView({block:'start'});
 }
@@ -145,7 +169,7 @@ $('pend').oninput=e=>{warn();if(e.target===$('pMemo')&&window.race?.find($('pMem
 $('pNums').onclick=e=>{const v=e.target.dataset.v;if(v){$(into).value=v;into=into==='pBuy'?'pBack':'pBuy';warn()}};
 $('pend').onsubmit=async e=>{e.preventDefault();if(saving)return;const buy=num($('pBuy').value),back=num($('pBack').value),d=$('pDate').value,x=isDate(d)?check(buy,back):'日付を入れてください。';if(x)return fail(x,'pErr');
  let pics=[],lost=false;if($('keep').checked&&window.photo){saving=true;try{pics=await window.photo.add([cur])}catch{lost=true}saving=false}
- if(put({pics,id:uid(),date:d,kind:$('pKind').value,place:$('pPlace').value,machine:'',memo:$('pMemo').value.trim(),grade:$('pGr').checked&&KINDS.indexOf($('pKind').value)<5,buy,back,at:Date.now()})){go(d);shut();if(!queue.length&&!busy)msg(lost?'記録しました。スクショは保存できなかったので、記録の「画像を付ける」からお試しください。':'記録しました。')}else window.photo?.drop(pics)};
+ if(put({pics,id:uid(),date:d,kind:$('pKind').value,place:$('pPlace').value,machine:'',memo:$('pMemo').value.trim(),grade:$('pGr').checked&&KINDS.indexOf($('pKind').value)<5,buy,back,at:Date.now()})){go(d);shut();if($('pend').hidden&&$('pm').hidden&&!busy)msg(lost?'記録しました。スクショは保存できなかったので、記録の「画像を付ける」からお試しください。':'記録しました。')}else window.photo?.drop(pics)};
 $('pNo').onclick=shut;
 
 // バックアップ
@@ -166,7 +190,7 @@ window.photoStore=new Promise((ok,ng)=>{const q=indexedDB.open('shushi-photos',1
   async dump(id){const b=await get(id);return b&&new Promise(ok=>{const f=new FileReader;f.onload=()=>ok(f.result);f.readAsDataURL(b)})}};
 });
 window.photoStore.catch(()=>{});
-window.app={KINDS,prefill(d,k,p,m){mode('hand');go(d);kind=k;kinds();places(p);const o=$('memo'),t=o.value.trim();if(!t||t===o.dataset.auto)o.value=m;else if(!t.includes(m))o.value=(t+' '+m).slice(0,200);o.dataset.auto=o.value===m?m:'';$('gr').checked=true},c,go,today,esc,cls,sg,draw,find:id=>all.find(r=>r.id===id),savePics(id,pics){const r=all.find(r=>r.id===id),ok=r&&put({...r,pics});draw();return ok}};
+window.app={KINDS,PL,prefill(d,k,p,m){mode('hand');go(d);kind=k;kinds();places(p);const o=$('memo'),t=o.value.trim();if(!t||t===o.dataset.auto)o.value=m;else if(!t.includes(m))o.value=(t+' '+m).slice(0,200);o.dataset.auto=o.value===m?m:'';$('gr').checked=true},c,go,today,esc,cls,sg,draw,find:id=>all.find(r=>r.id===id),savePics(id,pics){const r=all.find(r=>r.id===id),ok=r&&put({...r,pics});draw();return ok}};
 const view=()=>{const h=location.hash,s=h==='#stats',p=h==='#shots',q=h==='#races';document.body.classList.toggle('st',s);document.body.classList.toggle('sh',p);document.body.classList.toggle('rc1',q);
  $('vCal').hidden=s||p||q;$('vRc').hidden=!q;$('vSt').hidden=!s;$('vSh').hidden=!p;
  for(const[i,on]of[['tc',!s&&!p&&!q],['tr',q],['tp',p],['ts',s]])on?$(i).setAttribute('aria-current','page'):$(i).removeAttribute('aria-current');draw();scrollTo(0,0);if(q)window.race?.enter()};

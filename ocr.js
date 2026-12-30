@@ -54,7 +54,7 @@ const OCR = (() => {
     else if (r.length > j.length || /楽天競馬|SPAT4|オッズパーク/i.test(flat)) kind = 'NAR（地方）';
     else if (j.length) kind = 'JRA（中央）';
     const place = (kind.startsWith('NAR') ? r : kind.startsWith('JRA') ? j : has(flat, venues[kind] || []).filter(x => x.length > 1).slice(0, 1)).join('・');
-    return { date, kind, buy, back, place, found: [...new Set(tb ? [tb, ...(tk ? [tk] : [])] : found)].slice(0, 16) };
+    return { date, kind, buy, back, place, total: tb !== null ? [tb, tk ?? 0] : null, found: [...new Set(tb ? [tb, ...(tk ? [tk] : [])] : found)].slice(0, 16) };
   }
 
   const load = src => new Promise((ok, ng) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.append(s); });
@@ -96,6 +96,47 @@ const OCR = (() => {
     for (let i = 0; i < g.length; i++) p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = out[i];
   }
 
+  // 「収支」画面の一覧（日付・買い目・金額の2段組み）を1行ずつ読む。会場と件番号は小さいので、その欄だけ切り出して読み直す
+  async function rows(w, c, ls) {
+    const out = [], num = m => m ? n(m[1]) : NaN;
+    const k = document.createElement('canvas'), g = k.getContext('2d');
+    const cell = async (x, y, W, H, white) => {
+      k.width = W + 40; k.height = H + 40; g.fillStyle = '#fff'; g.fillRect(0, 0, k.width, k.height); g.drawImage(c, x, y, W, H, 20, 20, W, H);
+      await w.setParameters({ tessedit_char_whitelist: white });
+      return (await w.recognize(k)).data.text.normalize('NFKC').replace(/\s/g, '');
+    };
+    await w.setParameters({ tessedit_pageseg_mode: '7' });
+    try {
+      for (let i = 0; i < ls.length - 1; i++) {
+        const m = /\d{1,2}\/\d{1,3}\(\s*[日月火水木金土]\s*\)/.exec(ls[i].t);
+        if (!m || !/円/.test(ls[i].t)) continue;
+        const b = ls[i].at.slice(m.index, m.index + m[0].length), x0 = b[0].x0, W = b.at(-1).x1 - x0, y0 = Math.min(...b.map(q => q.y0)), y1 = Math.max(...b.map(q => q.y1)), H = y1 - y0;
+        if (y1 + H > c.height) continue;
+        const A = ls[i].t.slice(m.index + m[0].length), B = ls[i + 1].t;
+        const type = (/単勝|複勝|枠連|馬連|ワイド|馬単|[3三]連複|[3三]連単/.exec(A.replace(/\s/g, '')) || [''])[0];
+        const pay = num(/(\d[\d,.]*)\s*円\s*$/.exec(B)), one = num(/(?:複|単|連|ド|勝)[^\d]*(\d[\d,.]*)\s*円/.exec(A)), many = /[x×]\s*(\d+)\s*件/.exec(B);
+        const v = /^(..)(\d{1,2})R/.exec(await cell(x0 - 4, y1 + H * .05, W * 1.02, H * .85, [...new Set(JRA.join(''))].join('') + 'R0123456789'));
+        const no = +(await cell(x0 - W * .78, y1 - H * .55, W * .6, H * 1.1, '0123456789'));
+        out.push({ y: y0, no, type, buy: one * (many ? +many[1] : 1), back: pay, place: v && JRA.includes(v[1]) ? v[1] : '', r: v ? +v[2] : 0 });
+      }
+    } finally { await w.setParameters({ tessedit_pageseg_mode: '6', tessedit_char_whitelist: '' }); }
+    if (out.length < 2) return [];
+    // 件番号は1つずつ増えるので、並びの位置と多数決でそろえる
+    const gap = out.slice(1).map((r, i) => r.y - out[i].y).sort((a, b) => a - b)[(out.length - 1) >> 1], cnt = {};
+    out.forEach(r => { r.i = Math.round((r.y - out[0].y) / gap); if (r.no) cnt[r.no - r.i] = (cnt[r.no - r.i] || 0) + 1; });
+    const [off, votes] = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0] || [0, 0];
+    if (votes < out.length / 2) return [];
+    return out.map(({ y, i, ...r }) => ({ ...r, no: i + +off }));
+  }
+
+  // 何枚かに分かれた一覧をつなぐ。1件目から抜けがなく、総額とぴったり合ったときだけ使う
+  function merge(list) {
+    const m = new Map, T = list[0].total;
+    for (const r of list.flatMap(x => x.rows)) if (r.place && r.r && Number.isFinite(r.buy + r.back) && !m.has(r.no)) m.set(r.no, r);
+    const a = [...m.values()].sort((x, y) => x.no - y.no), s = k => a.reduce((t, r) => t + r[k], 0);
+    return { rows: a, full: !!T && a.length > 0 && a.every((r, i) => r.no === i + 1) && s('buy') === T[0] && s('back') === T[1] };
+  }
+
   let worker = null, progress = () => {};
   async function read(file, today, onProgress, venues) {
     progress = onProgress;
@@ -113,14 +154,16 @@ const OCR = (() => {
       })();
       worker.catch(() => { worker = null; });
     }
-    const w = await worker, r = await w.recognize(await prep(file), {}, { text: true, blocks: true });
+    const w = await worker, c = await prep(file), r = await w.recognize(c, {}, { text: true, blocks: true });
     const ls = (r.data.blocks || []).flatMap(b => b.paragraphs.flatMap(p => p.lines)).map(l => {
       let t = ''; const at = [];
       for (const q of l.words) for (const ch of q.text.normalize('NFKC') + ' ') { t += ch; for (let i = 0; i < ch.length; i++) at.push(q.bbox); }
       return { t, at };
     });
-    return parse(r.data.text, today, ls, venues);
+    const res = parse(r.data.text, today, ls, venues);
+    try { res.rows = res.total && res.kind.startsWith('JRA') ? await rows(w, c, ls) : []; } catch { res.rows = []; }
+    return res;
   }
-  return { read, parse };
+  return { read, parse, merge };
 })();
 if (typeof module !== 'undefined') module.exports = OCR;
