@@ -90,7 +90,7 @@ label{font-size:14px;font-weight:700;display:block}
 .go{background:var(--turf);border-color:var(--turf);color:#fff;flex:1;font-size:17px}
 .row{display:flex;gap:8px}
 #err,#pErr,#pDup{color:var(--minus);font-weight:700}
-#md{display:grid;grid-template-columns:1.45fr 1fr;gap:0;border:2px solid var(--turf);border-radius:10px;overflow:hidden;margin-bottom:14px}#md button{padding:0 4px;border:0;border-radius:0;font-size:17px;min-height:48px;background:var(--bg)}#md button[aria-pressed=true]{background:var(--turf);color:#fff}#md button:focus-visible{outline-offset:-4px}
+#md{display:grid;grid-template-columns:1fr 1fr;gap:0;border:2px solid var(--turf);border-radius:10px;overflow:hidden;margin-bottom:14px}#md button{padding:0 4px;border:0;border-radius:0;font-size:17px;min-height:48px;background:var(--bg)}#md button[aria-pressed=true]{background:var(--turf);color:#fff}#md button:focus-visible{outline-offset:-4px}
 #ent[data-m=shot] #f,#ent[data-m=hand] #pend,#ent[data-m=hand] #shotbox{display:none}#shotbox p{font-size:14px;color:var(--sub);margin-top:6px}
 #shotbox{margin-bottom:12px}#shot{width:100%;border:2px solid var(--turf)}
 #list li .bt{grid-column:1/-1;justify-content:flex-start;margin-top:4px}
@@ -147,7 +147,7 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <h2 id="dayT"></h2>
 <div id="dayR" hidden><p>この日の重賞・大きなレース（タップで入力欄に入ります）</p><div id="dayRL"></div></div>
 <div id="ent" data-m="hand">
-<fieldset id="md" aria-label="入力のしかた"><button type="button" data-m="shot" aria-pressed="false">スクショ・画像</button><button type="button" data-m="hand" aria-pressed="true">手入力</button></fieldset>
+<fieldset id="md" aria-label="入力のしかた"><button type="button" data-m="shot" aria-pressed="false">画像読込</button><button type="button" data-m="hand" aria-pressed="true">手入力</button></fieldset>
 <div id="shotbox"><button type="button" id="shot">画像を選ぶ</button><input type="file" id="file" accept="image/*" multiple hidden><p>投票履歴などのスクショから、日付と金額を読み取ります。紙の馬券は、1枚ずつ、2つのQRコードがはっきり写るように撮った写真を選んでください。長い一覧は、続きのスクショもまとめて選んでください。記録する前に確認できます。</p></div>
 <p id="sm" role="status" hidden></p>
 <form id="pend" autocomplete="off" hidden>
