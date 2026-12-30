@@ -107,7 +107,9 @@ $('quick').onclick=e=>{const q=e.target.dataset.q;if(q)$('buy').value=(num($('bu
 // 入力のしかた。選んだほうは次に開いた時も同じにする
 const mode=(m,keep)=>{$('ent').dataset.m=m;for(const b of $('md').children)b.setAttribute('aria-pressed',b.dataset.m===m);if(keep)try{localStorage.setItem('shushi-mode',m)}catch{}};
 const lastMode=()=>{try{return localStorage.getItem('shushi-mode')==='shot'?'shot':'hand'}catch{return'hand'}};
-$('md').onclick=e=>{const b=e.target.closest('[data-m]');if(b)mode(b.dataset.m,true)};
+$('md').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode(b.dataset.m,true);
+ // 押したらすぐ画像を選んでもらう。読み取り中と、確認待ちがあるときは開かない
+ if(b.dataset.m==='shot'&&!busy&&$('pend').hidden&&$('pm').hidden)$('file').click()};
 mode(lastMode());
 $('wt').onchange=()=>waiting($('wt').checked);
 // メモに重賞の名前を入れたら、印も自動で付ける（外すこともできる）
