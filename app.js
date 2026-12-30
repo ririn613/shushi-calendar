@@ -68,7 +68,7 @@ function show(){
  $('sBuy').textContent=yen(t.b);$('sBack').textContent=yen(t.k);$('sRate').textContent=t.b?Math.round(t.k/t.b*100)+'%':'−';
  const first=new Date(Y,M-1,1).getDay(),len=new Date(Y,M,0).getDate(),td=today();let h='<span></span>'.repeat(first);
  for(let d=1;d<=len;d++){const k=key(Y,M,d),a=mo.filter(r=>r.date===k),n=tot(a).n,ks=[...new Set(a.map(r=>r.kind))];
-  h+=`<button data-d="${k}" class="${a.length?n<0?'md':'pd':''} ${k===sel?'sel':''} ${k===td?'td':''}" aria-pressed="${k===sel}" aria-label="${M}月${d}日${wd.has(k)?' 結果待ちあり':''}${a.length?' '+esc(ks.join('、'))+' '+sg(n)+'円':''}"><i>${d}</i>${window.race?.mark(k)||''}${!a.length&&wd.has(k)?'<b class="wt">待ち</b>':''}${a.length?`<em>${ks.map(x=>`<u ${c(x)}></u>`).join('')}${wd.has(k)?'<u style="--c:#f0b429"></u>':''}</em><b class="${cls(n)}">${innerWidth<600?short(n).replace('+',''):sg(n)}</b>`:''}</button>`}
+  h+=`<button data-d="${k}" class="${a.length?n<0?'md':'pd':''} ${k===sel?'sel':''} ${k===td?'td':''}" aria-pressed="${k===sel}" aria-label="${M}月${d}日${wd.has(k)?' 結果待ちあり':''}${a.length?' '+esc(ks.join('、'))+' '+sg(n)+'円':''}"><i>${d}</i>${window.race?.mark(k)||''}${window.share?.cal(a)||''}${!a.length&&wd.has(k)?'<b class="wt">待ち</b>':''}${a.length?`<em>${ks.map(x=>`<u ${c(x)}></u>`).join('')}${wd.has(k)?'<u style="--c:#f0b429"></u>':''}</em><b class="${cls(n)}">${innerWidth<600?short(n).replace('+',''):sg(n)}</b>`:''}</button>`}
  const fd=document.activeElement?.dataset?.d;$('cal').innerHTML=h;if(fd)$('cal').querySelector(`[data-d="${fd}"]`)?.focus();
  const p=sel.split('-').map(Number),day=all.filter(r=>r.date===sel).sort((a,b)=>b.grade-a.grade||a.at-b.at);
  $('dayT').textContent=`${p[1]}月${p[2]}日（${'日月火水木金土'[new Date(p[0],p[1]-1,p[2]).getDay()]}）収支入力`;

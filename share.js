@@ -77,7 +77,11 @@ const stamps=r=>{const net=r.back-r.buy,k=KN(r),n=man(r.back),hit=k>=0&&k<5?'的
  if(net>0&&r.buy)out.push([Math.round(r.back/r.buy*100).toLocaleString('ja-JP')+'%','回収！',0,1]);return out};
 const file=()=>new File([blob],`shushi-${rec.date}.${blob.type==='image/png'?'png':'jpg'}`,{type:blob.type});
 const canShare=()=>{try{return !window.claude&&!!navigator.canShare?.({files:[new File(['x'],'x.png',{type:'image/png'})]})}catch{return false}};
-window.share={badge:r=>stamps(r).filter(s=>s[2]).map(([t,s])=>`<mark class="hot">${A.esc(t==='帯'?'帯 '+s:t)}</mark>`).join(''),btn:r=>`<button type="button" data-share="${A.esc(r.id)}">共有</button>`};
+// カレンダーのマスに押す判子。その日に勝った記録のうち、いちばん派手なものを1つ
+const seal=l=>{const w=l.filter(r=>!r.wait&&r.back>r.buy).map(r=>{const b=big(r);if(r.back>=1e6)return[3,r.back,'帯',man(r.back)+'万'];
+  if(b){const m=/^(\d*万)(.+)$/.exec(b[0]);return[2,per(r)||r.back,m[1],m[2]]}return[1,r.back,r.kind==='宝くじ'?'当':KN(r)<5?'的':'勝',r.kind==='宝くじ'?'選':KN(r)<5?'中':'ち']}).sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0];
+ return w?`<span class="seal${w[0]>1?' au':''}" aria-hidden="true"><span>${w[2]}</span><span>${w[3]}</span></span>`:''};
+window.share={cal:seal,badge:r=>stamps(r).filter(s=>s[2]).map(([t,s])=>`<mark class="hot">${A.esc(t==='帯'?'帯 '+s:t)}</mark>`).join(''),btn:r=>`<button type="button" data-share="${A.esc(r.id)}">共有</button>`};
 const show=r=>{rec=r;$('svPL').hidden=!r.pics?.length||!!window.claude;$('svP').checked=false;$('svML').hidden=!r.memo;$('svM').checked=!!r.memo;$('svI').removeAttribute('src');
  $('svS').hidden=!canShare();$('svG').hidden=!window.claude;$('svW').hidden=true;$('svT').hidden=false;if(!$('sv').open)$('sv').showModal();make()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-share]'),r=b&&A.find(b.dataset.share);if(r)show(r)});
