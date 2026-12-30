@@ -29,7 +29,7 @@ const P=window.photo={
 };
 const shut=()=>$('pv').close();
 // スクショ一覧から、その記録の日へ移る
-const jump=id=>{const r=A.find(id);if(!r)return;if($('pv').open)shut();const s=()=>$('dayT').scrollIntoView({block:'start'});A.go(r.date);addEventListener('hashchange',s,{once:true});location.hash='calendar'};
+const jump=id=>{const r=A.find(id);if(!r)return;if($('pv').open)shut();const s=()=>$($('dayL').hidden?'dayT':'dayL').scrollIntoView({block:'start'});A.go(r.date);addEventListener('hashchange',s,{once:true});location.hash='calendar'};
 document.addEventListener('click',async e=>{
  const v=e.target.closest('[data-view]'),b=e.target.closest('[data-pic]');
  const j=e.target.closest('[data-jump]');if(j)jump(j.dataset.jump);
