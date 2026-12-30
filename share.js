@@ -65,12 +65,12 @@ async function make(){
 // スタンプは金額から自動で決める（[文字, 下の文字, 金色か]）
 const KN=r=>A.KINDS.indexOf(r.kind),man=v=>Math.floor(v/1e4);
 // 100円あたりの配当。スクショから読めた額か、全体の倍率（これより高い券が必ずある）の大きいほう
-const per=r=>KN(r)<5&&KN(r)>=0?Math.max(r.best||0,r.buy?r.back/r.buy*100:0):0;
+const per=r=>KN(r)<6&&KN(r)>=0?Math.max(r.best||0,r.buy?r.back/r.buy*100:0):0;
 // パチンコは1玉4円、パチスロは1枚20円で割る。レートがこれより低ければ、実際の玉数・枚数はもっと多い
 const big=r=>{const n=man(per(r)),k=KN(r),u={パチンコ:[4,'万発'],パチスロ:[20,'万枚']}[r.kind];
  if(u){const m=man(r.back/u[0]);return r.back>r.buy&&m>=1?[(m>1?m:'')+u[1],'出た！',1]:null}
- return r.back&&n>=1?[(n>1?n:'')+'万'+(k<2?'馬券':k===2?'舟券':'車券'),'的中！',1]:null};
-const stamps=r=>{const net=r.back-r.buy,k=KN(r),n=man(r.back),hit=k>=0&&k<5?'的中！':r.kind==='宝くじ'?'当せん！':'勝ち！',out=[];
+ return r.back&&n>=1?[(n>1?n:'')+'万'+(k<3?'馬券':k===3?'舟券':'車券'),'的中！',1]:null};
+const stamps=r=>{const net=r.back-r.buy,k=KN(r),n=man(r.back),hit=k>=0&&k<6?'的中！':r.kind==='宝くじ'?'当せん！':'勝ち！',out=[];
  if(r.back>=1e6)out.push(['帯',n+'万円',1]);const b=big(r);if(b)out.push(b);
  if(!out.length)out.push(net>0?n?[n+'万円',hit]:[hit.slice(0,-1)]:net===0?['トントン']:r.back?['おしい','回収'+rate(r),0,1]:['残念']);
  // 回収率のスタンプ。勝ったときは別に押し、負けたときは「おしい」の下に入れる（4つ目の印は、文章では省くため）
@@ -79,7 +79,7 @@ const file=()=>new File([blob],`shushi-${rec.date}.${blob.type==='image/png'?'pn
 const canShare=()=>{try{return !window.claude&&!!navigator.canShare?.({files:[new File(['x'],'x.png',{type:'image/png'})]})}catch{return false}};
 // カレンダーのマスに押す判子。その日に勝った記録のうち、いちばん派手なものを1つ
 const seal=l=>{const w=l.filter(r=>!r.wait&&r.back>r.buy).map(r=>{const b=big(r);if(r.back>=1e6)return[3,r.back,'帯',man(r.back)+'万'];
-  if(b){const m=/^(\d*万)(.+)$/.exec(b[0]);return[2,per(r)||r.back,m[1],m[2]]}return[1,r.back,r.kind==='宝くじ'?'当':KN(r)<5?'的':'勝',r.kind==='宝くじ'?'せん':KN(r)<5?'中':'ち']}).sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0];
+  if(b){const m=/^(\d*万)(.+)$/.exec(b[0]);return[2,per(r)||r.back,m[1],m[2]]}return[1,r.back,r.kind==='宝くじ'?'当':KN(r)<6?'的':'勝',r.kind==='宝くじ'?'せん':KN(r)<6?'中':'ち']}).sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0];
  return w?`<span class="seal${w[0]>1?' au':''}" aria-hidden="true"><span>${w[2]}</span><span>${w[3]}</span></span>`:''};
 window.share={cal:seal,badge:r=>stamps(r).filter(s=>s[2]).map(([t,s])=>`<mark class="hot">${A.esc(t==='帯'?'帯 '+s:t)}</mark>`).join(''),btn:r=>`<button type="button" data-share="${A.esc(r.id)}">共有</button>`};
 const show=r=>{rec=r;$('svPL').hidden=!r.pics?.length||!!window.claude;$('svP').checked=false;$('svML').hidden=!r.memo;$('svM').checked=!!r.memo;$('svI').removeAttribute('src');

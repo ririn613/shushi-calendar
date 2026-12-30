@@ -38,9 +38,9 @@ const row=r=>`<button type="button" class="rc" ${A.c(K[r.k])} data-race="${all.i
 // メモの文字から重賞の名前を探す。長い名前を先に見る（「記念競輪」のような決まり文句も含む）
 // 表と少し違う書き方でも見分けられるようにする
 const AUTO={オールスターオートレース:'SG','オールスター・オートレース':'SG',オートレースグランプリ:'SG',日本選手権オートレース:'SG',スーパースター王座決定戦:'SG',全日本選抜オートレース:'SG',プレミアムカップ:'G1'};
-const NM=[...new Set([...all.map(r=>r.name),...Object.keys(AUTO)])].sort((a,b)=>b.length-a.length),FIN='高知ファイナル',find=t=>{const s=String(t).normalize('NFKC');
+const NM=[...new Set([...all.map(r=>r.name),...Object.keys(AUTO)])].sort((a,b)=>b.length-a.length),fin=t=>{const s=String(t).normalize('NFKC');return/高知/.test(s)&&/ファイナル/.test(s)||/一発逆転ファイナル/.test(s)},find=t=>{const s=String(t).normalize('NFKC');
  // 高知の最終レースは格付けがなくても重賞の仲間に入れる
- if(/高知/.test(s)&&/ファイナル/.test(s)||/一発逆転ファイナル/.test(s))return FIN;return NM.find(n=>s.includes(n.normalize('NFKC')))||''};
+ return NM.find(n=>s.includes(n.normalize('NFKC')))||''};
 // 設定で隠した種類は、日程にも出さない
 const vis=r=>!A.KS.hide.includes(K[r.k]),tabs=()=>{const o=A.KS.order,at=t=>Math.min(...K.map((k,i)=>TAB[t][0]({k:i})&&!A.KS.hide.includes(k)?o.indexOf(k):99)),l=Object.keys(TAB).sort((a,b)=>at(a)-at(b)).filter(t=>at(t)<99);
  for(const b of $('rs').children)if(b.dataset.s){b.hidden=l.length&&!l.includes(b.dataset.s);b.style.order=l.indexOf(b.dataset.s)}else b.style.order=99;
@@ -49,18 +49,17 @@ window.race={
  // 記録のグレード。日程にある名前なら表から、なければメモに書かれた「G2」などから。わからなければ空
  // 地方の交流重賞は、国際格付けの東京大賞典だけがG、ほかはJpn
  grade(r){const n=find(r.memo),x=all.find(x=>x.name===n&&K[x.k]===r.kind);
-  if(n===FIN)return'ファイナル';
+  
   if(r.kind==='オートレース'&&AUTO[n])return AUTO[n];
   if(x){const d=/[1-3]$/.exec(x.raw)?.[0];if(x.k>1)return x.g;if(d)return(x.k?n==='東京大賞典'?'G':'Jpn':x.raw[0]==='J'?'J・G':'G')+d}
   const m=/(J・?G|Jpn|SG|GP|G)\s?([ⅠⅡⅢ1-3]{0,3}|I{1,3})(?![A-Za-z0-9])/.exec(r.memo.normalize('NFKC'));if(!m)return'';const d=/^I+$/.test(m[2])?m[2].length:m[2];return/^(SG|GP)$/.test(m[1])?m[1]:d?m[1]+d:''},
  // 日付・会場・レース番号から重賞の名前を出す。平地の重賞は11Rにあるものだけ
  at(d,place,r){if(d==='2026-12-27'&&place==='中山'&&r===11)return'有馬記念';return r===11&&all.find(x=>x.k===0&&x.date===d&&x.place===place&&x.raw[0]!=='J'&&/[1-3]$/.test(x.raw))?.name||''},
- find,name:r=>find(r.memo)||r.memo.split(/[\s　]/)[0].slice(0,24),
+ find,fin,name:r=>find(r.memo)||r.memo.split(/[\s　]/)[0].slice(0,24),
  // カレンダーの印。競馬はG1の日、競艇のSGと競輪のG1・GPは最終日に付ける
  mark(d){const l=all.filter(r=>vis(r)&&r.top&&r.end===d),t=[...new Map(l.map(r=>[r.k,r])).values()].slice(0,2);return t.length?`<q>${t.map(r=>`<s ${A.c(K[r.k])}>${r.tag}</s>`).join('')}</q>`:''},
  draw(Y,M,sel){
-  kf();
-  shown=sel;const l=all.filter(r=>r.date<=sel&&r.end>=sel&&!r.low&&vis(r));$('dayR').hidden=!l.length;$('dayRL').innerHTML=l.map(row).join('');
+   shown=sel;const l=all.filter(r=>r.date<=sel&&r.end>=sel&&!r.low&&vis(r));$('dayR').hidden=!l.length;$('dayRL').innerHTML=l.map(row).join('');
   list();
  },
  // 重賞の画面を開いたら、今週（なければ次の開催）まで動く
@@ -89,11 +88,6 @@ document.addEventListener('click',e=>{
   const s=()=>$('dayT').scrollIntoView({block:'start'});if($('vCal').hidden){addEventListener('hashchange',s,{once:true});location.hash='calendar'}
   $('rt').textContent='メモ欄にレース名を入力しました';clearTimeout(tm);tm=setTimeout(()=>$('rt').textContent='',3500)}
 });
-const kf=()=>$('kf').hidden=$('place').value!=='高知'||$('kinds').querySelector('[aria-pressed=true]')?.dataset.k!==K[1]||find($('memo').value)===FIN;
-// 高知以外に変えたら、ボタンで入れた名前と印を消す（自分で書いた分は残す）
-const off=()=>{const o=$('memo');if(($('place').value!=='高知'||$('kinds').querySelector('[aria-pressed=true]')?.dataset.k!==K[1])&&o.value.startsWith(FIN)){o.value=o.value.slice(FIN.length).trim();o.dataset.auto='';$('gr').checked=!!find(o.value)}kf()};
-$('place').addEventListener('change',off);$('kinds').addEventListener('click',off);$('memo').addEventListener('input',kf);
-$('kf').onclick=()=>{const o=$('memo'),t=o.value.trim();o.value=(!t||t===o.dataset.auto?FIN:FIN+' '+t).slice(0,200);o.dataset.auto=o.value===FIN?FIN:'';$('gr').checked=true;kf()};
 $('rs').onclick=e=>{const v=e.target.dataset.s;if(v&&v!==sp){sp=v;f=0;list();window.race.enter()}};
 $('rf').onchange=()=>{f=+$('rf').value;list();window.race.enter()};
 $('rm').onclick=e=>{const v=e.target.dataset.m2;if(v)go($(v==='now'?'rnow':'rm'+v))};
