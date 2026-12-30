@@ -6,7 +6,7 @@ const O='その他',H=['単勝','複勝','枠連','馬連','ワイド','馬単',
  TY={'JRA（中央）':[...H,'WIN5',O],'NAR（地方）':[...N,'トリプル馬単','5重勝単勝','7重勝単勝',O],高知ファイナル:[...N,O],競艇:['3連単','3連複','2連単','2連複','拡連複','単勝','複勝',O],競輪:['3連単','3連複','2車単','2車複','ワイド','2枠単','2枠複','Dokanto','チャリロト','5重勝単勝','7重勝単勝',O],オートレース:['3連単','3連複','2連単','2連複','ワイド','単勝','複勝','モトロト',O]},ALL=new Set(Object.values(TY).flat());
 const norm=w=>{const s=String(w||'').normalize('NFKC').replace(/\s/g,'').replace('三連','3連').replace('二','2').replace(/五(?=重)/,'5').replace(/七(?=重)/,'7').replace(/式$/,'');return ALL.has(s)?s:s==='馬複'?'馬連':[[/トリプル/,'トリプル馬単'],[/win5/i,'WIN5'],[/モトロト/,'モトロト'],[/dokanto|ドカント/i,'Dokanto'],[/チャリロト/,'チャリロト'],[/5重勝/,'5重勝単勝'],[/7重勝/,'7重勝単勝']].find(x=>x[0].test(s))?.[1]||''};
 
-$('quick').insertAdjacentHTML('afterend','<div id="btB"><label for="bt">買い方（なくても大丈夫です）</label><select id="bt"></select></div>');
+$('quick').insertAdjacentHTML('afterend','<div id="btB"><label for="bt">買い方（なくても大丈夫です）</label><select id="bt"></select></div><div id="xtB"><label for="xt" id="xtL"></label><input id="xt" inputmode="decimal" autocomplete="off"></div>');
 // 統計の画面。元からある表を、タブごとに分けて並べ直す
 {const i=$('vSt').querySelector('.in'),y=$('year').parentNode,bk=i.querySelector('.bk'),box=(k,h='')=>`<div data-t="${k}" hidden>${h}</div>`;
  i.insertAdjacentHTML('afterbegin','<div id="stT" class="sg" role="group" aria-label="統計の見かた">'+[['t','推移'],['u','内訳'],['g','重賞'],['b','ベスト'],['q','さがす']].map(([k,t])=>`<button type="button" data-tb="${k}">${t}</button>`).join('')+'</div><div id="stC"><select id="fs" aria-label="見る種類"></select></div>'
@@ -43,8 +43,15 @@ addEventListener('hashchange',()=>tabs());
 let old=null;
 const multi=()=>Object.keys(old?.ty||{}).length>1;
 function kind(k,want){const l=TY[k]||[],v=want??$('bt').value;$('btB').hidden=!l.length;
- $('bt').innerHTML='<option value="">選ばない</option>'+(multi()?'<option value="*">いろいろ（今の内訳のまま）</option>':'')+l.map(t=>`<option>${t}</option>`).join('');$('bt').value=l.includes(v)||v==='*'&&multi()?v:''}
-const load=(r,k)=>{old=r;const t=Object.keys(r?.ty||{});kind(k,t.length>1?'*':t[0]||'')};
+ $('bt').innerHTML='<option value="">選ばない</option>'+(multi()?'<option value="*">いろいろ（今の内訳のまま）</option>':'')+l.map(t=>`<option>${t}</option>`).join('');$('bt').value=l.includes(v)||v==='*'&&multi()?v:'';ext(k)}
+// 競馬などは当たったオッズ、パチンコは出玉、パチスロは枚数
+const BALL={パチンコ:['出玉','玉','例 5200'],パチスロ:['獲得枚数','枚','例 2400']},odds=v=>(v/100).toLocaleString('ja-JP',{minimumFractionDigits:1,maximumFractionDigits:1})+'倍';let xk='';
+function ext(k){const b=BALL[k],o=TY[k],g=b?k:o?'o':'';$('xtB').hidden=!g;if(g!==xk){$('xt').value='';xk=g}if(g)$('xtL').textContent=(b?`${b[0]}（${b[1]}・`:'当たったオッズ（倍・')+'なくても大丈夫です）';$('xt').placeholder=b?b[2]:'例 29.0'}
+const xnum=()=>{const t=$('xt').value.normalize('NFKC').replace(/[,\s倍玉枚]/g,'');return $('xtB').hidden||!t?0:/^\d{1,7}(\.\d{1,2})?$/.test(t)?+t:NaN};
+// 記録に入れる形にする。オッズは100円あたりの配当（29.0倍なら2900）でそろえる
+const extra=back=>{const v=xnum(),b=!!BALL[xk];return{best:b||!back?0:Math.round(v*100),out:b?Math.round(v):0}};
+const note=r=>r.out&&BALL[r.kind]?`${BALL[r.kind][0]} ${r.out.toLocaleString('ja-JP')}${BALL[r.kind][1]}`:r.best&&r.back&&TY[r.kind]?`オッズ ${odds(r.best)}`:'';
+const load=(r,k)=>{old=r;const t=Object.keys(r?.ty||{});kind(k,t.length>1?'*':t[0]||'');$('xt').value=r?.out||(r?.best&&TY[k]?r.best/100:'')};
 const value=(buy,back)=>{const v=$('bt').value;return $('btB').hidden||!v?{}:v==='*'?A.fixT(old?.ty,buy,back):{[v]:[buy,back]}};
 const chk=()=>{if($('bt').value==='*'&&!Object.keys(value(A.num($('buy').value),A.num($('back').value))).length)$('bt').value=''};
 $('buy').addEventListener('input',chk);$('back').addEventListener('input',chk);$('quick').addEventListener('click',chk);
@@ -73,6 +80,8 @@ const title=r=>r.grade&&window.race?.name(r)||r.memo||[r.kind,r.kind.startsWith(
 function best(a){
  const w=a.filter(r=>r.back>0),out=[],top=f=>w.reduce((g,r)=>!g||f(r)>f(g)?r:g,null),inf=r=>`${ymd(r.date)} ${title(r)}`.slice(0,60);
  const b=top(r=>r.back);if(b)out.push(row(b,'最高払戻',inf(b),yen(b.back)));
+ const od=w.filter(r=>r.best&&TY[r.kind]).reduce((g,r)=>!g||r.best>g.best?r:g,null);if(od)out.push(row(od,'最高オッズ',inf(od),odds(od.best)));
+ for(const k in BALL){const x=a.filter(r=>r.kind===k&&r.out).reduce((g,r)=>!g||r.out>g.out?r:g,null);if(x)out.push(row(x,k==='パチンコ'?'最高出玉':'最多獲得枚数',`${ymd(x.date)} ${[x.place,x.machine].filter(Boolean).join(' ')||title(x)}`.slice(0,60),x.out.toLocaleString('ja-JP')+BALL[k][1]))}
  const v=w.filter(r=>r.buy&&r.back>r.buy).reduce((g,r)=>!g||r.back/r.buy>g.back/g.buy?r:g,null);if(v)out.push(row(v,'最高回収率',inf(v),pct(v.back/v.buy)));
  const d=byDay(a),on=x=>a.find(r=>r.date===x),g=d.reduce((g,x)=>x[1]>(g?.[1]||0)?x:g,null);if(g)out.push(row(on(g[0]),'1日の最高',ymd(g[0]),sg(g[1])+'円','p'));
  let n=0,mx=0,e='';for(const[x,s]of d){n=s>0?n+1:0;if(n>=mx&&n){mx=n;e=x}}if(mx>1)out.push(row(on(e),'連続プラス',`${ymd(e)}まで（遊んだ日で数えます）`,mx+'日'));
@@ -93,7 +102,7 @@ function find(){
  $('qR').innerHTML=l.length?`<p>${l.length.toLocaleString()}件見つかりました。合計 ${sg(n)}円${l.length>50?'（新しい50件を出しています）':''}</p>`+l.slice(0,50).map(r=>row(r,title(r),`${ymd(r.date)}${r.place&&!title(r).includes(r.place)?' '+r.place:''}　${yen(r.buy)}${r.wait?' 購入':' → '+yen(r.back)}`,r.wait?'結果待ち':sg(r.back-r.buy)+'円',r.wait?'':A.cls(r.back-r.buy))).join(''):'<p>見つかりませんでした。</p>'}
 $('q').oninput=find;$('q').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 let ww=innerWidth;addEventListener('resize',()=>{if(ww!==innerWidth&&last&&!$('vSt').hidden){ww=innerWidth;line()}});
-window.stats={norm,kind,load,value,draw(o){last=o;if($('vSt').hidden)return;$('fs').innerHTML=[...$('flt').children].map(b=>`<option value="${esc(b.dataset.f)}"${b.getAttribute('aria-pressed')==='true'?' selected':''}>${esc(b.textContent)}</option>`).join('');$('g0').hidden=!$('byGb').hidden;$('p0').hidden=!$('byPb').hidden||!$('byMb').hidden;$('kT').hidden=$('byK').hidden=false;tabs();line();best(o.all);types(o.rows);for(const i of['byK','byT','byP','byM'])bars(i);find()}};
-kind(A.kind);if(window.btWas)$('bt').value=window.btWas;
+window.stats={norm,kind,load,value,extra,note,bad:()=>Number.isNaN(xnum()),draw(o){last=o;if($('vSt').hidden)return;$('fs').innerHTML=[...$('flt').children].map(b=>`<option value="${esc(b.dataset.f)}"${b.getAttribute('aria-pressed')==='true'?' selected':''}>${esc(b.textContent)}</option>`).join('');$('g0').hidden=!$('byGb').hidden;$('p0').hidden=!$('byPb').hidden||!$('byMb').hidden;$('kT').hidden=$('byK').hidden=false;tabs();line();best(o.all);types(o.rows);for(const i of['byK','byT','byP','byM'])bars(i);find()}};
+kind(A.kind);if(window.btWas)$('bt').value=window.btWas;if(window.xtWas)$('xt').value=window.xtWas;
 A.draw();
 }

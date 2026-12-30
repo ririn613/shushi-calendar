@@ -66,9 +66,9 @@ async function make(){
 const KN=r=>A.KINDS.indexOf(r.kind),man=v=>Math.floor(v/1e4);
 // 100円あたりの配当。スクショから読めた額か、全体の倍率（これより高い券が必ずある）の大きいほう
 const per=r=>KN(r)<6&&KN(r)>=0?Math.max(r.best||0,r.buy?r.back/r.buy*100:0):0;
-// パチンコは1玉4円、パチスロは1枚20円で割る。レートがこれより低ければ、実際の玉数・枚数はもっと多い
+// パチンコは1玉4円、パチスロは1枚20円で割る。レートがこれより低ければ、実際の玉数・枚数はもっと多い。出玉を入れてあれば、そちらを使う
 const big=r=>{const n=man(per(r)),k=KN(r),u={パチンコ:[4,'万発'],パチスロ:[20,'万枚']}[r.kind];
- if(u){const m=man(r.back/u[0]);return r.back>r.buy&&m>=1?[(m>1?m:'')+u[1],'出た！',1]:null}
+ if(u){const m=man(r.out||r.back/u[0]);return r.back>r.buy&&m>=1?[(m>1?m:'')+u[1],'出た！',1]:null}
  return r.back&&n>=1?[(n>1?n:'')+'万'+(k<3?'馬券':k===3?'舟券':'車券'),'的中！',1]:null};
 const stamps=r=>{const net=r.back-r.buy,k=KN(r),n=man(r.back),hit=k>=0&&k<6?'的中！':r.kind==='宝くじ'?'当せん！':'勝ち！',out=[];
  if(r.back>=1e6)out.push(['帯',n+'万円',1]);const b=big(r);if(b)out.push(b);
@@ -88,13 +88,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-share]'),r
 // Claudeの中からは画像を送れないので、公開ページに中身を渡して、そちらで絵を作って送る。
 // # より後ろはサーバーに送られない。受け取った側は記録には残さない
 const SEND='https://ririn613.github.io/shushi-calendar/#send=';
-const pack=r=>encodeURIComponent(JSON.stringify([r.date,A.KINDS.includes(r.kind)?r.kind:'その他',r.place||'',r.machine||'',r.buy,r.back,r.best||0,$('svM').checked?(r.memo||'').slice(0,120):'']));
+const pack=r=>encodeURIComponent(JSON.stringify([r.date,A.KINDS.includes(r.kind)?r.kind:'その他',r.place||'',r.machine||'',r.buy,r.back,r.best||0,$('svM').checked?(r.memo||'').slice(0,120):'',r.out||0]));
 function receive(){
  if(window.claude||!location.hash.startsWith('#send='))return;
  const t=location.hash.slice(6);history.replaceState(null,'','#calendar');
- try{const[date,kind,place,machine,buy,back,best,memo]=JSON.parse(decodeURIComponent(t)),n=v=>Number.isInteger(v)&&v>=0&&v<1e10,w=(v,k)=>String(v||'').slice(0,k);
+ try{const[date,kind,place,machine,buy,back,best,memo,out]=JSON.parse(decodeURIComponent(t)),n=v=>Number.isInteger(v)&&v>=0&&v<1e10,w=(v,k)=>String(v||'').slice(0,k);
   if(!/^\d{4}-\d\d-\d\d$/.test(date)||!A.KINDS.includes(kind)||!n(buy)||!n(back))throw 0;
-  show({id:'',date,kind,place:w(place,40),machine:w(machine,40),buy,back,best:+best||0,memo:w(memo,120),pics:[]})}catch{}
+  show({id:'',date,kind,place:w(place,40),machine:w(machine,40),buy,back,best:+best||0,out:n(out)?out:0,memo:w(memo,120),pics:[]})}catch{}
 }
 addEventListener('hashchange',receive);
 $('svP').onchange=$('svM').onchange=make;
