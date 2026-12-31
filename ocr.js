@@ -117,7 +117,7 @@ const OCR = (() => {
         const pay = num(/(\d[\d,.]*)\s*円\s*$/.exec(B)), one = num(/(?:複|単|連|ド|勝)[^\d]*(\d[\d,.]*)\s*円/.exec(A)), many = /[x×]\s*(\d+)\s*件/.exec(B);
         const v = /^(..)(\d{1,2})R/.exec(await cell(x0 - 4, y1 + H * .05, W * 1.02, H * .85, [...new Set(JRA.join(''))].join('') + 'R0123456789'));
         const no = +(await cell(x0 - W * .78, y1 - H * .55, W * .6, H * 1.1, '0123456789'));
-        out.push({ y: y0, no, type, buy: one * (many ? +many[1] : 1), back: pay, place: v && JRA.includes(v[1]) ? v[1] : '', r: v ? +v[2] : 0 });
+        out.push({ y: y0, no, type, buy: one * (many ? +many[1] : 1), unit: one, back: pay, place: v && JRA.includes(v[1]) ? v[1] : '', r: v ? +v[2] : 0 });
       }
     } finally { await w.setParameters({ tessedit_pageseg_mode: '6', tessedit_char_whitelist: '' }); }
     if (out.length < 2) return [];

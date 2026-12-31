@@ -21,7 +21,7 @@ $('quick').insertAdjacentHTML('afterend','<div id="btB"><label for="bt">買い�
  // 記録の書き出しと機種変更は、設定の画面へ
  if(bk)$('seR').closest('.row').before(bk)}
 document.head.insertAdjacentHTML('beforeend',`<style>
-#vSt{padding-top:14px;min-height:calc(100vh - 60px)}#vSt .in{display:block;max-width:760px}#vSt h2{font-size:22px;margin:0 0 10px!important}#vSt section,#vSt [data-t]>div{margin-bottom:28px}
+#list .rs{grid-column:1/-1;font-size:17px;color:var(--sub)}.rs summary{min-height:36px;line-height:1.5;padding:4px 0;cursor:pointer;overflow-wrap:anywhere}.rs summary b{color:var(--ink)}#list .rs div{display:flex;gap:14px;padding:3px 0 3px 18px}.rs div span:first-child{min-width:2.6em}.rs .ht{color:var(--ink);font-weight:700}#vSt{padding-top:14px;min-height:calc(100vh - 60px)}#vSt .in{display:block;max-width:760px}#vSt h2{font-size:22px;margin:0 0 10px!important}#vSt section,#vSt [data-t]>div{margin-bottom:28px}
 .sg{display:flex;gap:0;border:2px solid var(--turf);border-radius:10px;overflow:hidden;margin-bottom:16px!important}.sg button{flex:1 1 auto;min-height:48px;padding:0 2px;border:0;border-radius:0;background:var(--bg);font-size:17px;font-weight:700;white-space:nowrap}.sg button+button{border-left:1px solid var(--line)}.sg [aria-pressed=true]{background:var(--turf);color:#fff}
 #stC{display:flex;gap:8px;margin-bottom:20px}#stC[hidden],#stC [hidden]{display:none!important}#stC #per{display:flex;flex-wrap:nowrap;gap:4px;margin:0!important}#stC #per button{padding:0 11px;font-size:17px;white-space:nowrap}#fs{flex:1;width:0;min-width:0;font-size:17px;margin:0}#uT{display:flex;margin-bottom:6px!important;border-bottom:1px solid var(--line)}#uT button{flex:1;min-height:46px;padding:0 2px;border:0;border-bottom:4px solid transparent;border-radius:0;background:transparent;font-size:17px;font-weight:700;color:var(--sub);white-space:nowrap}#uT [aria-pressed=true]{color:var(--ink);border-color:var(--plus)}#kT{display:none}
 #vSt .k{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:12px 0;align-items:center;font-size:18px}#vSt .k>span:nth-child(2){grid-column:1/-1;grid-row:2;padding-left:0;font-size:16px;color:var(--sub)}#vSt .k b{grid-column:2;grid-row:1;min-width:0;font-size:19px}#vSt .kj small{font-size:16px;line-height:1.5}#vSt .kj .dot{font-weight:700}
@@ -50,6 +50,9 @@ function ext(k){const b=BALL[k],o=TY[k],g=b?k:o?'o':'';$('xtB').hidden=!g;if(g!=
 const xnum=()=>{const t=$('xt').value.normalize('NFKC').replace(/[,\s倍玉枚]/g,'');return $('xtB').hidden||!t?0:/^\d{1,7}(\.\d{1,2})?$/.test(t)?+t:NaN};
 // 記録に入れる形にする。オッズは100円あたりの配当（29.0倍なら2900）でそろえる
 const extra=back=>{const v=xnum(),b=!!BALL[xk];return{best:b||!back?0:Math.round(v*100),out:b?Math.round(v):0}};
+// その日に何レース買ったか。押すとレースごとの金額が出る。1レースだけでメモに番号があれば出さない
+const races=r=>{const l=Object.entries(r.rs||{});if(!l.length||l.length===1&&(r.memo||'').includes(l[0][0]+'R'))return'';const h=l.filter(x=>x[1][1]>0).length;
+ return`<details class="rs"><summary><b>${l.length}レース</b>${h&&!r.wait?`（${h}つ的中）`:''} ${l.map(([n])=>n+'R').join('・')}</summary>${l.map(([n,[b,k]])=>`<div${k?' class="ht"':''}><span>${n}R</span><span>${yen(b)}${r.wait?'':' → '+yen(k)}</span></div>`).join('')}</details>`};
 const note=r=>r.out&&BALL[r.kind]?`${BALL[r.kind][0]} ${r.out.toLocaleString('ja-JP')}${BALL[r.kind][1]}`:r.best&&r.back&&TY[r.kind]?`オッズ ${odds(r.best)}`:'';
 const load=(r,k)=>{old=r;const t=Object.keys(r?.ty||{});kind(k,t.length>1?'*':t[0]||'');$('xt').value=r?.out||(r?.best&&TY[k]?r.best/100:'')};
 const value=(buy,back)=>{const v=$('bt').value;return $('btB').hidden||!v?{}:v==='*'?A.fixT(old?.ty,buy,back):{[v]:[buy,back]}};
@@ -102,7 +105,7 @@ function find(){
  $('qR').innerHTML=l.length?`<p>${l.length.toLocaleString()}件見つかりました。合計 ${sg(n)}円${l.length>50?'（新しい50件を出しています）':''}</p>`+l.slice(0,50).map(r=>row(r,title(r),`${ymd(r.date)}${r.place&&!title(r).includes(r.place)?' '+r.place:''}　${yen(r.buy)}${r.wait?' 購入':' → '+yen(r.back)}`,r.wait?'結果待ち':sg(r.back-r.buy)+'円',r.wait?'':A.cls(r.back-r.buy))).join(''):'<p>見つかりませんでした。</p>'}
 $('q').oninput=find;$('q').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 let ww=innerWidth;addEventListener('resize',()=>{if(ww!==innerWidth&&last&&!$('vSt').hidden){ww=innerWidth;line()}});
-window.stats={norm,kind,load,value,extra,note,bad:()=>Number.isNaN(xnum()),draw(o){last=o;if($('vSt').hidden)return;$('fs').innerHTML=[...$('flt').children].map(b=>`<option value="${esc(b.dataset.f)}"${b.getAttribute('aria-pressed')==='true'?' selected':''}>${esc(b.textContent)}</option>`).join('');$('g0').hidden=!$('byGb').hidden;$('p0').hidden=!$('byPb').hidden||!$('byMb').hidden;$('kT').hidden=$('byK').hidden=false;tabs();line();best(o.all);types(o.rows);for(const i of['byK','byT','byP','byM'])bars(i);find()}};
+window.stats={races,norm,kind,load,value,extra,note,bad:()=>Number.isNaN(xnum()),draw(o){last=o;if($('vSt').hidden)return;$('fs').innerHTML=[...$('flt').children].map(b=>`<option value="${esc(b.dataset.f)}"${b.getAttribute('aria-pressed')==='true'?' selected':''}>${esc(b.textContent)}</option>`).join('');$('g0').hidden=!$('byGb').hidden;$('p0').hidden=!$('byPb').hidden||!$('byMb').hidden;$('kT').hidden=$('byK').hidden=false;tabs();line();best(o.all);types(o.rows);for(const i of['byK','byT','byP','byM'])bars(i);find()}};
 kind(A.kind);if(window.btWas)$('bt').value=window.btWas;if(window.xtWas)$('xt').value=window.xtWas;
 A.draw();
 }
