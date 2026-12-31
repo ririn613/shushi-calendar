@@ -1,8 +1,9 @@
-// 日付の写っていない画像の、日付の見当をつける。ファイル名の日付、なければ画像が保存された日。
-// たった今の時刻は、選んだときに付いただけのことがあるので使わない
-window.shotDay=(f,today)=>{const ok=(y,m,d)=>{const t=new Date(+y,m-1,+d),p=n=>String(n).padStart(2,'0'),k=`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}`;return t.getMonth()===m-1&&k<=today?k:''},
- n=/(?:^|\D)(20\d\d)[-_.]?(0[1-9]|1[0-2])[-_.]?([0-2]\d|3[01])(?!\d)/.exec(f?.name||''),a=n&&ok(n[1],+n[2],n[3]);if(a)return a;
- const t=f?.lastModified,d=new Date(t);return t>15e11&&Date.now()-t>6e4?ok(d.getFullYear(),d.getMonth()+1,d.getDate()):''};
+// 日付の写っていない画像の、日付の見当をつける。画像の中に残っている撮影日、ファイル名の日付、画像が保存された日の順に見る。
+// たった今の保存時刻は、選んだときに付いただけのことがあるので使わない
+window.shotDay=async(f,today)=>{const ok=(y,m,d)=>{const t=new Date(+y,m-1,+d),p=n=>String(n).padStart(2,'0'),k=`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}`;return t.getMonth()===m-1&&k<=today?k:''};
+ try{const s=new TextDecoder('latin1').decode(await f.slice(0,131072).arrayBuffer()),x=s.search(/Exif\0\0|eXIf/),m=x>=0&&/(20\d\d):(\d\d):(\d\d) \d\d:\d\d:\d\d/.exec(s.slice(x,x+65536)),e=m&&ok(m[1],+m[2],m[3]);if(e)return{d:e,by:'スクショや写真を撮った日'}}catch{}
+ const n=/(?:^|\D)(20\d\d)[-_.]?(0[1-9]|1[0-2])[-_.]?([0-2]\d|3[01])(?!\d)/.exec(f?.name||''),a=n&&ok(n[1],+n[2],n[3]);if(a)return{d:a,by:'画像の名前にある日'};
+ const t=f?.lastModified,d=new Date(t),b=t>15e11&&Date.now()-t>6e4&&ok(d.getFullYear(),d.getMonth()+1,d.getDate());return b?{d:b,by:'画像が保存された日'}:null};
 // 記録に付けるスクショ。保存先（window.photoStore）はページごとに違う。
 {
 const A=window.app,$=i=>document.getElementById(i),esc=A.esc,urls=new Map;

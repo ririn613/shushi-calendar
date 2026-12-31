@@ -147,7 +147,7 @@ async function next(){
  for(const[i,f]of fs.entries()){let r={date:'',kind:'',buy:0,back:0,place:'',found:[],rows:[]},bad=false;const tk=window.TK?TK.read(f).catch(()=>null):null;
   try{r=await OCR.read(f,today(),m=>{if(m.status==='recognizing text')msg(`スクショを読み取っています…${fs.length>1?`（${i+1}/${fs.length}枚目）`:` ${Math.round(m.progress*100)}%`}`)},PL)}catch{bad=true}
   const t=await tk;if(t){bad=false;r.rows=[];r.kind=t.kind||r.kind;if(t.many)r.many=true;else{r={...r,ticket:t,place:t.place,buy:t.total,back:0,found:[]};if(r.date)r.date=t.year+r.date.slice(4);if(!isDate(r.date)||r.date>today())r.date=''}}
-  got.push({f,r,bad,day})}
+  got.push({f,r,bad,day,g:!r.date&&day===today()?await window.shotDay?.(f,today()).catch(()=>null):null})}
  for(const g of got){const same=g.r.rows.length&&g.r.date&&ready.find(j=>j.same&&j.r.date===g.r.date&&String(j.r.total)===String(g.r.total));if(same)same.same.push(g);else ready.push(g.r.rows.length?{...g,same:[g]}:g)}
  for(const j of ready)if(j.same){const m=OCR.merge(j.same.map(g=>g.r)),R=new Map;
   for(const x of m.rows){const k=x.place+x.r;if(!R.has(k))R.set(k,{place:x.place,r:x.r,name:window.race?.at(j.r.date,x.place,x.r)||'',bets:[],hits:[]});const o=R.get(k);o.bets.push([x.no,x.buy,x.back,x.type]);if(x.back)o.hits.push(x.type)}
@@ -171,11 +171,11 @@ const pg=()=>{$('pGr').parentNode.hidden=!graded($('pKind').value)};
 const pwt=v=>{$('pWt').checked=v;$('pBack').disabled=v;if(v)$('pBack').value=''};
 $('pWt').onchange=()=>{pwt($('pWt').checked);warn();if(!$('pWt').checked)$('pBack').focus()};
 let curT={};
-function showOne({f,r,bad,day,part}){cur=f;curT=r.ticket?.ty||{};if(r.place==='高知'&&(r.ticket?.r===12||window.race?.fin('高知'+(r.text||'').replace(/\s/g,''))))r={...r,kind:FIN};
+function showOne({f,r,bad,day,part,g}){cur=f;curT=r.ticket?.ty||{};if(r.place==='高知'&&(r.ticket?.r===12||window.race?.fin('高知'+(r.text||'').replace(/\s/g,''))))r={...r,kind:FIN};
  URL.revokeObjectURL(shot);shot=URL.createObjectURL(f);$('pImg').src=shot;
- const gs=!r.date&&day===today()&&window.shotDay?.(f,today())||'';$('pDate').value=r.date||gs||day;$('pKind').value=r.kind||kind;$('pBuy').value=r.buy||'';$('pBack').value=r.back||'';$('pMemo').value='';$('pGr').checked=false;const T=r.ticket,tn=T&&(window.race?.at(r.date,T.place,T.r)||window.race?.find((T.place==='高知'?'高知 ':'')+(r.text||'').replace(/\s/g,''))||'');if(T){$('pMemo').value=`${tn?tn+' ':''}${T.r}R ${T.bets.join('、')}`.slice(0,200);$('pGr').checked=!!tn}
+ const gs=!r.date&&g?.d||'';$('pDate').value=r.date||gs||day;$('pKind').value=r.kind||kind;$('pBuy').value=r.buy||'';$('pBack').value=r.back||'';$('pMemo').value='';$('pGr').checked=false;const T=r.ticket,tn=T&&(window.race?.at(r.date,T.place,T.r)||window.race?.find((T.place==='高知'?'高知 ':'')+(r.text||'').replace(/\s/g,''))||'');if(T){$('pMemo').value=`${tn?tn+' ':''}${T.r}R ${T.bets.join('、')}`.slice(0,200);$('pGr').checked=!!tn}
  $('pWtL').hidden=!T;pwt(!!T);fill('pPlace',$('pKind').value,r.place);pg();
- $('pMsg').textContent=(T?'馬券のQRコードから、会場・レース・買い目・金額を読み取りました。日付は写真の文字から読んだので、馬券と見比べてください。払戻がわかっていれば、「結果待ち」を外して入れてください。':r.many?'馬券が2枚以上写っているようです。1枚ずつ撮った写真を選んでください。':bad?'文字を読み取れませんでした。通信の状態をご確認いただくか、画像を見ながら入れてください。':r.buy||r.back?'読み間違いがあるかもしれないので、画像と見比べてください。':'金額をうまく読み取れませんでした。画像を見ながら入れてください。')+(part?'一覧の一部しか読めなかったので、会場ごとには分けていません。続きのスクショもまとめて選ぶと分かれます。':'')+(r.date?'':`${T?'（':''}日付は読み取れなかったので、${gs?'画像が保存された日':'選んでいる日'}にしています。違うときは直してください。${T?'）':''}`);
+ $('pMsg').textContent=(T?'馬券のQRコードから、会場・レース・買い目・金額を読み取りました。日付は写真の文字から読んだので、馬券と見比べてください。払戻がわかっていれば、「結果待ち」を外して入れてください。':r.many?'馬券が2枚以上写っているようです。1枚ずつ撮った写真を選んでください。':bad?'文字を読み取れませんでした。通信の状態をご確認いただくか、画像を見ながら入れてください。':r.buy||r.back?'読み間違いがあるかもしれないので、画像と見比べてください。':'金額をうまく読み取れませんでした。画像を見ながら入れてください。')+(part?'一覧の一部しか読めなかったので、会場ごとには分けていません。続きのスクショもまとめて選ぶと分かれます。':'')+(r.date?'':`${T?'（':''}日付は読み取れなかったので、${gs?g.by:'選んでいる日'}にしています。違うときは直してください。${T?'）':''}`);
  $('pNums').innerHTML=r.found.map(v=>`<button type="button" data-v="${v}">${v.toLocaleString()}</button>`).join('');$('pN').hidden=!r.found.length;
  $('keep').checked=r.back>r.buy;into='pBuy';fail('','pErr');mode('shot');$('pend').hidden=false;warn();$('pend').scrollIntoView({block:'start'});
 }
