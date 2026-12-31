@@ -26,6 +26,8 @@
 記録もスクショも、使っている端末の中だけで扱い、外には送りません。作った人にも見えません。
 ブラウザのデータを消したり、機種を変えたりすると記録も消えるため、「設定」の画面からときどき書き出してください。
 
+使っている人数を知るため、開いた時に、開いたことだけを外部の集計サービス [GoatCounter](https://www.goatcounter.com/) に伝えます。通信の性質上、IPアドレスやブラウザの種類は先方のサーバーに届きます。記録やスクショの中身は送りません。
+
 馬券のQRコードの読み取りには [zxing-wasm](https://github.com/Sec-ant/zxing-wasm)（MIT License）を使い、桁の並びは [horceracing_ticket_qr_reader](https://github.com/strangerxxxx/horceracing_ticket_qr_reader)（MIT License, Copyright (c) 2025 stranger）を参考にしました。
 
 文字の読み取りには [Tesseract.js](https://github.com/naptha/tesseract.js)（Apache License 2.0）を使っています。読み取り用の部品と日本語の認識データは、はじめて使う時にインターネットから読み込みます。

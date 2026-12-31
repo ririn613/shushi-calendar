@@ -27,6 +27,7 @@ button:disabled{opacity:.5;cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #pl li small{grid-column:1/-1;font-size:16px;line-height:1.55}#pl li>.dot,#pl li>b{font-size:18px}
 </style>
+<script src="kazu.js"></script>
 </head>
 <body>
 <style>
@@ -212,7 +213,7 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <div class="low" id="vSt" hidden><div class="in">
 <section><fieldset id="per" aria-label="集計の期間" style="--c:var(--turf);margin-bottom:20px"><button type="button" data-p="m">月で見る</button><button type="button" data-p="y">年で見る</button><button type="button" data-p="a">全部</button></fieldset><fieldset id="flt" aria-label="見る種類" style="margin-bottom:20px"></fieldset><div id="byGb" hidden><h2 style="margin-top:0">重賞ごとの結果</h2><div id="byG" style="margin-bottom:28px"></div></div><h2 id="kT"></h2><div id="byK"></div><div id="byWb" hidden><h2 style="margin-top:28px">結果待ち</h2><p style="font-size:14px;color:var(--sub)">上の集計には入っていません。押すと、その日に移って結果を入れられます。</p><div id="byW"></div></div><div id="byPb" hidden><h2 style="margin-top:28px">会場・お店別</h2><div id="byP"></div></div><div id="byMb" hidden><h2 style="margin-top:28px">台別</h2><div id="byM"></div></div></section>
 <section><h2 id="yT"></h2><div id="year"></div></section>
-<section class="bk"><h2>データの保存と機種変更</h2><p>記録はこの端末の中だけにあります。ブラウザのデータを消すと記録も消えるので、ときどき書き出してください。</p><div class="row"><button id="out">書き出す</button><button id="in">取り込む</button><input type="file" id="inF" hidden></div><p id="bk" role="status"></p>
+<section class="bk"><h2>データの保存と機種変更</h2><p>記録はこの端末の中だけにあります（使っている人数を知るため、アプリを開いたことだけはGoatCounterという外部の集計サービスに伝わります）。ブラウザのデータを消すと記録も消えるので、ときどき書き出してください。</p><div class="row"><button id="out">書き出す</button><button id="in">取り込む</button><input type="file" id="inF" hidden></div><p id="bk" role="status"></p>
 <h3>機種変更のしかた</h3><ol><li>前のスマホで「書き出す」を押します。「shushi-日付.json」というファイルが保存されます。</li><li>そのファイルを、メールやGoogleドライブなどで新しいスマホに送ります。</li><li>新しいスマホでこのページを開き、「取り込む」を押して、そのファイルを選びます。</li></ol><p>記録、店と台の名前、残したスクショが元どおりになります。戻ったことを確かめるまで、前のスマホのデータは消さないでください。</p></section>
 </div></div>
 <div class="low" id="vRc" hidden><div class="in" style="display:block"><h2 style="font-size:26px">2027年の重賞</h2><div id="rbar"><div id="rs" role="group" aria-label="競技" style="--c:var(--turf)"><button type="button" data-s="競馬">競馬</button><button type="button" data-s="競艇">競艇</button><button type="button" data-s="競輪">競輪</button><button type="button" data-s="オートレース">オート</button><select id="rf" aria-label="しぼり込み"></select></div><div id="rm" role="group" aria-label="月へ移動"></div></div><div id="rl"></div><p class="src">2027年の日程で、2026年12月時点の情報です。競馬はJRA公式の重賞一覧と地方競馬ダート主要競走一覧、競艇は日本モーターボート競走会の発表（SGとプレミアムG1）、競輪はJKAの発表をまとめた一覧、オートレースはJKAの発表（SGと特別G1）をもとにしています。根岸S、オーシャンS、キーンランドC、みやこS、武蔵野SはG2、キャピタルSはG3への昇格を申請中です。競艇の周年記念などのG1とG2は入っていません。競輪の「記念競輪」は正式な名前がまだ出ていないものです。日程は変わることがあるので、買う前に主催者の発表をご確認ください。</p></div></div>
