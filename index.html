@@ -43,13 +43,12 @@ body:not(.st) .sum{display:block;margin-top:10px}
 body:not(.st) .sum div{display:flex;align-items:baseline;gap:12px}
 body:not(.st) .sum div+div{display:none}
 header{padding-bottom:14px}
-body{padding-bottom:var(--tb,62px)}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -2px 10px #0002;padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:var(--tb,62px)}body{padding-top:var(--tb,62px)}
+.tabs{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 10px #0002;padding-top:env(safe-area-inset-top,0px)}
 .tabs a,.tabs button{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:60px;border:0;border-radius:0;background:transparent;color:var(--sub);font-size:14px;font-weight:700;line-height:1.3;text-decoration:none;padding:6px 0;white-space:nowrap;letter-spacing:-.02em}
 .tabs [aria-current]{background:var(--turf);color:#fff}
 .tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a:focus-visible,.tabs button:focus-visible{outline-offset:-4px}
-@media(max-width:820px){body.ty .tabs{display:none}}
 #note{background:var(--mbg);padding:10px 0}
 </style>
 <header><div class="in">
@@ -110,13 +109,13 @@ label{font-size:14px;font-weight:700;display:block}
 #rl h3{margin:14px 0 6px;font-size:18px;font-weight:900}#rl .w0{color:var(--minus)}#rl .w6{color:light-dark(#1c57b5,#8db8ff)}#rl em{font-style:normal;font-size:13px;background:#f0b429;color:#13201a;border-radius:4px;padding:2px 7px;margin-left:8px}
 #rl .old{opacity:.6}#rl>p,#rl>.go{grid-column:1/-1}.src{font-size:14px;color:var(--sub);margin-top:20px;max-width:44em}
 .rc1 header{display:none}
-#rbar{position:sticky;top:0;z-index:3;background:var(--soft);padding:10px 0 8px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+#rbar{position:sticky;top:var(--tb,62px);z-index:3;background:var(--soft);padding:10px 0 8px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 #rs{display:grid;grid-template-columns:repeat(3,auto) minmax(0,1.3fr);gap:6px}#rs button{font-size:16px;padding:0 6px}#rs select{min-height:44px;padding:0 6px}
 #rm{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}#rm button{flex:none;padding:0 13px;font-size:15px}#rm :first-child{background:#f0b429;border-color:#f0b429;color:#13201a}
 #rl h2{grid-column:1/-1;font-size:24px;margin:22px 0 0;padding-bottom:4px;border-bottom:3px solid var(--turf);scroll-margin-top:var(--rb,172px)}
 .rd{scroll-margin-top:var(--rb,172px)}.wk1{border:3px solid #f0b429;border-radius:10px;padding:0 10px 6px}
 @media(max-width:820px){#vRc{padding-top:12px}}
-#rt{position:fixed;left:16px;right:16px;bottom:calc(var(--tb,62px) + 12px);z-index:6;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 16px;font-weight:700;text-align:center;box-shadow:0 3px 14px #0005}#rt:empty{display:none}
+#rt{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:6;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 16px;font-weight:700;text-align:center;box-shadow:0 3px 14px #0005}#rt:empty{display:none}
 #sv{border:0;border-radius:10px;padding:14px;width:min(94vw,460px);max-height:94vh;background:var(--bg);color:var(--ink)}#sv::backdrop{background:#000c}#sv h2{margin-bottom:8px}#sv .big{max-height:36vh}#sv .big img{border-radius:6px}
 .wr{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;margin-top:6px}.wr input{min-height:44px}mark.wt{border-color:#9a6b00;color:light-dark(#7a5400,#f5c451)}.cal b.wt{color:light-dark(#7a5400,#f5c451)}#back:disabled{opacity:.45}
 #rs{display:grid!important;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))!important;gap:6px}#rs button{padding:0 4px;min-width:0}#rs select{grid-column:1/-1;width:100%}
@@ -149,7 +148,7 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <div id="dayR" hidden><p>この日の重賞・大きなレース（タップで入力欄に入ります）</p><div id="dayRL"></div></div>
 <div id="ent" data-m="hand">
 <fieldset id="md" aria-label="入力のしかた"><button type="button" data-m="shot" aria-pressed="false">画像読込</button><button type="button" data-m="hand" aria-pressed="true">手入力</button></fieldset>
-<div id="shotbox"><button type="button" id="shot">画像を選ぶ</button><input type="file" id="file" accept="image/*" multiple hidden><p><strong>まとめて表示したい方は、場ごとにまとめて入れるのが一番おすすめです。</strong>一覧の画面を上から下まで撮って、1日分を全部選べば、場ごとに自動で分けてまとめます。1レースずつの画面は、別々の記録になります。</p><p>投票履歴などのスクショから、日付と金額を読み取ります。紙の馬券は、1枚ずつ、2つのQRコードがはっきり写るように撮った写真を選んでください。記録する前に確認できます。</p></div>
+<div id="shotbox"><button type="button" id="shot">画像を選ぶ</button><input type="file" id="file" accept="image/*" multiple hidden><p><strong>場ごとにまとめて画像入力すると、まとまって収支が表示されます。</strong>一覧の画面を上から下まで撮って、1日分を全部いっしょに選んでください。2つの場で買った日も、場ごとに自動で分かれます。1レースずつの画面は、別々の記録になります。</p><p>投票履歴などのスクショから、日付と金額を読み取ります。紙の馬券は、1枚ずつ、2つのQRコードがはっきり写るように撮った写真を選んでください。記録する前に確認できます。</p></div>
 <p id="sm" role="status" hidden></p>
 <form id="pend" autocomplete="off" hidden>
 <h3>この内容でいいですか？</h3><p id="pMsg"></p>
@@ -170,7 +169,7 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <label id="keepM"><input type="checkbox" id="keep2" checked>画像も一緒に残す</label>
 <p id="pmE" role="alert" hidden></p><div class="row"><button type="button" class="go" id="pmY">この内容で記録する</button><button type="button" id="pmN">やめる</button></div></div>
 <form id="f" autocomplete="off">
-<p class="tip"><strong>まとめて表示したい方は、場ごとにまとめて入れるのが一番おすすめです。</strong>その場で使った額と戻った額の、1日の合計を入れてください。</p>
+<p class="tip"><strong>場ごとに1日の合計を入れると、まとまって収支が表示されます。</strong></p>
 <fieldset id="kinds" aria-label="種類"></fieldset>
 <div id="placeB"><label id="placeT" for="place">競馬場</label><select id="place"></select>
 <div class="row nn" id="placeN" hidden><input id="placeI" maxlength="40" aria-label="競馬場の名前" placeholder="店の名前"><button type="button" id="placeA">登録</button></div>
@@ -206,7 +205,7 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 .ax{display:grid;grid-template-columns:1fr 1fr;height:16px;background:linear-gradient(var(--sub),var(--sub)) center/1px 100% no-repeat}
 .ax span{display:block;height:100%}
 .ax .l{justify-self:end;background:var(--minus)}.ax .r{grid-column:2;background:var(--plus)}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(var(--tb,62px) + 12px);z-index:6;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:6;max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between}
 #toast button{background:transparent;color:inherit;border-color:currentColor}
 </style>
 <div class="low" id="vSt" hidden><div class="in">
