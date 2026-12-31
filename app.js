@@ -172,7 +172,7 @@ const pg=()=>{$('pGr').parentNode.hidden=!graded($('pKind').value)};
 const pwt=v=>{$('pWt').checked=v;$('pBack').disabled=v;if(v)$('pBack').value=''};
 $('pWt').onchange=()=>{pwt($('pWt').checked);warn();if(!$('pWt').checked)$('pBack').focus()};
 let curT={};
-function showOne({f,r,bad,day,part,g}){cur=f;curT=r.ticket?.ty||{};if(r.place==='高知'&&(r.ticket?.r===12||window.race?.fin('高知'+(r.text||'').replace(/\s/g,''))))r={...r,kind:FIN};
+function showOne({f,r,bad,day,part,g}){cur=f;curT=r.ticket?.ty||{};if(r.place==='高知'&&(r.ticket?.r===12||/高知12R/.test((r.text||'').normalize('NFKC').replace(/\s/g,''))||window.race?.fin('高知'+(r.text||'').replace(/\s/g,''))))r={...r,kind:FIN};
  URL.revokeObjectURL(shot);shot=URL.createObjectURL(f);$('pImg').src=shot;
  const gs=!r.date&&g?.d||'';$('pDate').value=r.date||gs||day;$('pKind').value=r.kind||kind;$('pBuy').value=r.buy||'';$('pBack').value=r.back||'';$('pMemo').value='';$('pGr').checked=false;const T=r.ticket,tn=T&&(window.race?.at(r.date,T.place,T.r)||window.race?.find((T.place==='高知'?'高知 ':'')+(r.text||'').replace(/\s/g,''))||'');if(T){$('pMemo').value=`${tn?tn+' ':''}${T.r}R ${T.bets.join('、')}`.slice(0,200);$('pGr').checked=!!tn}
  $('pWtL').hidden=!T;pwt(!!T);fill('pPlace',$('pKind').value,r.place);pg();
