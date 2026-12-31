@@ -82,7 +82,7 @@ const seal=l=>{const w=l.filter(r=>!r.wait&&r.back>r.buy).map(r=>{const b=big(r)
   if(b){const m=/^(\d*万)(.+)$/.exec(b[0]);return[2,per(r)||r.back,m[1],m[2]]}return[1,r.back,r.kind==='宝くじ'?'当':KN(r)<6?'的':'勝',r.kind==='宝くじ'?'せん':KN(r)<6?'中':'ち']}).sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0];
  return w?`<span class="seal${w[0]>1?' au':''}" aria-hidden="true"><span>${w[2]}</span><span>${w[3]}</span></span>`:''};
 window.share={cal:seal,badge:r=>stamps(r).filter(s=>s[2]).map(([t,s])=>`<mark class="hot">${A.esc(t==='帯'?'帯 '+s:t)}</mark>`).join(''),btn:r=>`<button type="button" data-share="${A.esc(r.id)}">共有</button>`};
-const show=r=>{rec=r;$('svPL').hidden=!r.pics?.length||!!window.claude;$('svP').checked=false;$('svML').hidden=!r.memo;$('svM').checked=!!r.memo;$('svI').removeAttribute('src');
+const show=r=>{rec=r;$('svPL').hidden=!r.pics?.length||!!window.claude;$('svP').checked=false;$('svML').hidden=!r.memo;$('svM').checked=!r.id&&!!r.memo;$('svI').removeAttribute('src');
  $('svS').hidden=!canShare();$('svG').hidden=!window.claude;$('svW').hidden=true;$('svT').hidden=false;if(!$('sv').open)$('sv').showModal();make()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-share]'),r=b&&A.find(b.dataset.share);if(r)show(r)});
 // Claudeの中からは画像を送れないので、公開ページに中身を渡して、そちらで絵を作って送る。
@@ -110,5 +110,8 @@ $('apB').onclick=()=>$('ap').showModal();$('apX').onclick=()=>$('ap').close();$(
 const typing=()=>!!document.activeElement?.matches('input:not([type=file],[type=checkbox])');
 document.addEventListener('focusin',()=>{if(typing())document.body.classList.add('ty')});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!typing())document.body.classList.remove('ty')},400));
-A.draw();receive();
+// カレンダーの金額が枠より広いときは、収まるまで縮める。端末の文字の大きさに左右されないよう、文字サイズではなく倍率で合わせる
+const cal=$('cal'),sq=()=>{const l=[...cal.querySelectorAll('button>b')];for(const b of l)b.style.transform='';for(const[b,k]of l.map(b=>[b,b.clientWidth/b.scrollWidth]))if(k<1){b.style.transformOrigin='0 50%';b.style.transform=`scale(${(k*.98).toFixed(3)})`}};
+new MutationObserver(sq).observe(cal,{childList:true});new ResizeObserver(sq).observe(cal);document.fonts?.ready.then(sq);document.fonts?.addEventListener?.('loadingdone',sq);
+A.draw();receive();sq();
 }
