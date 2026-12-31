@@ -92,7 +92,7 @@ label{font-size:14px;font-weight:700;display:block}
 .row{display:flex;gap:8px}
 #err,#pErr,#pDup{color:var(--minus);font-weight:700}
 #md{display:grid;grid-template-columns:1fr 1fr;gap:0;border:2px solid var(--turf);border-radius:10px;overflow:hidden;margin-bottom:14px}#md button{padding:0 4px;border:0;border-radius:0;font-size:17px;min-height:48px;background:var(--bg)}#md button[aria-pressed=true]{background:var(--turf);color:#fff}#md button:focus-visible{outline-offset:-4px}
-#ent[data-m=shot] #f,#ent[data-m=hand] #pend,#ent[data-m=hand] #shotbox{display:none}#shotbox p{font-size:14px;color:var(--sub);margin-top:6px}
+#ent[data-m=shot] #f,#ent[data-m=hand] #pend,#ent[data-m=hand] #shotbox{display:none}#shotbox p,.tip{font-size:14px;color:var(--sub);margin-top:6px}
 #shotbox{margin-bottom:12px}#shot{width:100%;border:2px solid var(--turf)}
 #list li .bt{grid-column:1/-1;justify-content:flex-start;margin-top:4px}
 .ph{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
@@ -149,7 +149,7 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <div id="dayR" hidden><p>この日の重賞・大きなレース（タップで入力欄に入ります）</p><div id="dayRL"></div></div>
 <div id="ent" data-m="hand">
 <fieldset id="md" aria-label="入力のしかた"><button type="button" data-m="shot" aria-pressed="false">画像読込</button><button type="button" data-m="hand" aria-pressed="true">手入力</button></fieldset>
-<div id="shotbox"><button type="button" id="shot">画像を選ぶ</button><input type="file" id="file" accept="image/*" multiple hidden><p><strong>1日分は、一覧の画面を上から下まで撮って、まとめて全部選ぶのがおすすめです。</strong>会場ごとに1つの記録になります。1レースずつの画面は、別々の記録になります。</p><p>投票履歴などのスクショから、日付と金額を読み取ります。紙の馬券は、1枚ずつ、2つのQRコードがはっきり写るように撮った写真を選んでください。記録する前に確認できます。</p></div>
+<div id="shotbox"><button type="button" id="shot">画像を選ぶ</button><input type="file" id="file" accept="image/*" multiple hidden><p><strong>まとめて表示したい方は、場ごとにまとめて入れるのが一番おすすめです。</strong>一覧の画面を上から下まで撮って、1日分を全部選べば、場ごとに自動で分けてまとめます。1レースずつの画面は、別々の記録になります。</p><p>投票履歴などのスクショから、日付と金額を読み取ります。紙の馬券は、1枚ずつ、2つのQRコードがはっきり写るように撮った写真を選んでください。記録する前に確認できます。</p></div>
 <p id="sm" role="status" hidden></p>
 <form id="pend" autocomplete="off" hidden>
 <h3>この内容でいいですか？</h3><p id="pMsg"></p>
@@ -170,6 +170,7 @@ mark{display:inline-block;margin-left:8px;padding:0 7px;border-radius:4px;border
 <label id="keepM"><input type="checkbox" id="keep2" checked>画像も一緒に残す</label>
 <p id="pmE" role="alert" hidden></p><div class="row"><button type="button" class="go" id="pmY">この内容で記録する</button><button type="button" id="pmN">やめる</button></div></div>
 <form id="f" autocomplete="off">
+<p class="tip"><strong>まとめて表示したい方は、場ごとにまとめて入れるのが一番おすすめです。</strong>その場で使った額と戻った額の、1日の合計を入れてください。</p>
 <fieldset id="kinds" aria-label="種類"></fieldset>
 <div id="placeB"><label id="placeT" for="place">競馬場</label><select id="place"></select>
 <div class="row nn" id="placeN" hidden><input id="placeI" maxlength="40" aria-label="競馬場の名前" placeholder="店の名前"><button type="button" id="placeA">登録</button></div>
