@@ -7,7 +7,7 @@ window.shotDay=async(f,today)=>{const ok=(y,m,d)=>{const t=new Date(+y,m-1,+d),p
 // 記録に付けるスクショ。保存先（window.photoStore）はページごとに違う。
 {
 const A=window.app,$=i=>document.getElementById(i),esc=A.esc,urls=new Map;
-let S=null,target='',open=null;
+let S=null,target='',open=null,af='',ab=[];
 const say=t=>{$('sm').hidden=!t;$('sm').textContent=t||''};
 // 文字が読める大きさのまま、容量を小さくする
 async function small(file){
@@ -27,12 +27,18 @@ const P=window.photo={
  drop(ids){for(const p of ids||[]){urls.delete(p);Promise.resolve(S?.del(p)).catch(()=>{})}},
  // 統計の「残したスクショ」。勝った額の大きい順に並べる
  album(base){
-  if(!S)return;const l=base.filter(r=>r.pics?.length).sort((a,b)=>(b.back-b.buy)-(a.back-a.buy));
+  if(!S)return;ab=base;const all=base.filter(r=>r.pics?.length),ks=A.KS.order.filter(k=>all.some(r=>r.kind===k)),g=all.some(r=>r.grade),opt=[['','すべて'],...(g?[['重賞','重賞だけ']]:[]),...ks.map(k=>[k,k])];
+  // 種類で絞る。スクショのある種類だけ並べ、選ぶ余地がなければ出さない
+  if(!opt.some(([v])=>v===af))af='';
+  $('alF').hidden=ks.length<2&&!g;$('alF').innerHTML=opt.map(([v,t])=>`<button type="button" ${ks.includes(v)?'class="dot" '+A.c(v):'style="--c:var(--turf)"'} data-af="${esc(v)}" aria-pressed="${v===af}">${esc(t)}</button>`).join('');
+  const l=all.filter(r=>!af||(af==='重賞'?r.grade:r.kind===af)).sort((a,b)=>(b.back-b.buy)-(a.back-a.buy));
   $('alb').hidden=false;
   $('albL').innerHTML=l.map(r=>`<div>${pic(r,r.pics[0])}<b class="${A.cls(r.back-r.buy)}">${A.sg(r.back-r.buy)}円</b><small>${esc(r.date.replaceAll('-','/'))}<br>${esc(r.place||r.kind)}${r.pics.length>1?`（${r.pics.length}枚）`:''}</small><button type="button" class="jp" data-jump="${esc(r.id)}">カレンダーへ</button></div>`).join('')||'<p>まだありません。大勝ちしたときのスクショを残すと、勝った額の大きい順に並びます。</p>';
  },
  hydrate(){if(S)for(const i of document.querySelectorAll('img[data-src]:not([src])'))url(i.dataset.src).then(u=>{if(u)i.src=u})},
 };
+$('albL').insertAdjacentHTML('beforebegin','<fieldset id="alF" aria-label="見る種類" style="margin:10px 0 18px" hidden></fieldset>');
+$('alF').onclick=e=>{const b=e.target.closest('[data-af]');if(!b)return;af=b.dataset.af;P.album(ab);P.hydrate();$('alF').querySelector('[aria-pressed=true]').focus()};
 const shut=()=>$('pv').close();
 // スクショ一覧から、その記録の日へ移る
 const jump=id=>{const r=A.find(id);if(!r)return;if($('pv').open)shut();const s=()=>$($('dayL').hidden?'dayT':'dayL').scrollIntoView({block:'start'});A.go(r.date);addEventListener('hashchange',s,{once:true});location.hash='calendar'};
