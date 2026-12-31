@@ -1,3 +1,8 @@
+// 日付の写っていない画像の、日付の見当をつける。ファイル名の日付、なければ画像が保存された日。
+// たった今の時刻は、選んだときに付いただけのことがあるので使わない
+window.shotDay=(f,today)=>{const ok=(y,m,d)=>{const t=new Date(+y,m-1,+d),p=n=>String(n).padStart(2,'0'),k=`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}`;return t.getMonth()===m-1&&k<=today?k:''},
+ n=/(?:^|\D)(20\d\d)[-_.]?(0[1-9]|1[0-2])[-_.]?([0-2]\d|3[01])(?!\d)/.exec(f?.name||''),a=n&&ok(n[1],+n[2],n[3]);if(a)return a;
+ const t=f?.lastModified,d=new Date(t);return t>15e11&&Date.now()-t>6e4?ok(d.getFullYear(),d.getMonth()+1,d.getDate()):''};
 // 記録に付けるスクショ。保存先（window.photoStore）はページごとに違う。
 {
 const A=window.app,$=i=>document.getElementById(i),esc=A.esc,urls=new Map;
