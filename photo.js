@@ -22,7 +22,7 @@ const url=id=>{if(!urls.has(id))urls.set(id,Promise.resolve(S.url(id)).catch(()=
 const pic=(r,p)=>`<button type="button" class="pic1" data-view="${esc(r.id)}" data-p="${esc(p)}" aria-label="スクショを見る"><img alt="" data-src="${esc(p)}"></button>`;
 const P=window.photo={
  thumbs:r=>S&&r.pics?.length?`<span class="ph">${r.pics.map(p=>pic(r,p)).join('')}</span>`:'',
- btn:r=>S?`<button type="button" data-pic="${esc(r.id)}">画像を付ける</button>`:'',
+ btn:r=>S?`<button type="button" data-pic="${esc(r.id)}">画像追加</button>`:'',
  async add(files){const ids=[];for(const f of files)ids.push(await S.save(await small(f)));return ids},
  drop(ids){for(const p of ids||[]){urls.delete(p);Promise.resolve(S?.del(p)).catch(()=>{})}},
  // 統計の「残したスクショ」。勝った額の大きい順に並べる

@@ -55,6 +55,8 @@ window.race={
   const m=/(J・?G|Jpn|SG|GP|G)\s?([ⅠⅡⅢ1-3]{0,3}|I{1,3})(?![A-Za-z0-9])/.exec(r.memo.normalize('NFKC'));if(!m)return'';const d=/^I+$/.test(m[2])?m[2].length:m[2];return/^(SG|GP)$/.test(m[1])?m[1]:d?m[1]+d:''},
  // 日付・会場・レース番号から重賞の名前を出す。平地の重賞は11Rにあるものだけ
  at(d,place,r){if(d==='2026-12-27'&&place==='中山'&&r===11)return'有馬記念';return r===11&&all.find(x=>x.k===0&&x.date===d&&x.place===place&&x.raw[0]!=='J'&&/[1-3]$/.test(x.raw))?.name||''},
+ // 記録の一覧で、レース名とグレードを並べて出すために、メモの頭のレース名を分ける
+ split:r=>{const m=(r.memo||'').trim(),n=r.grade?find(m)||m.split(/[\s　]/)[0]:'';return n&&n.length<25&&m.startsWith(n)?[n,m.slice(n.length).trim()]:['',m]},
  find,fin,name:r=>find(r.memo)||r.memo.split(/[\s　]/)[0].slice(0,24),
  // カレンダーの印。競馬はG1の日、競艇のSGと競輪のG1・GPは最終日に付ける
  mark(d){const l=all.filter(r=>vis(r)&&r.top&&r.end===d),t=[...new Map(l.map(r=>[r.k,r])).values()].slice(0,2);return t.length?`<q>${t.map(r=>`<s ${A.c(K[r.k])}>${r.tag}</s>`).join('')}</q>`:''},
